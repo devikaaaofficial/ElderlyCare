@@ -1,0 +1,548 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}All Payments{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height:100%; min-height: 200vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-12">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <h2 class="text-white">All Payments</h2>
+                            <p class="text-white-50">Monitor and manage all payment transactions</p>
+                        </div>
+
+                        <!-- Filter Section -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="text-white mb-0">Filters</h5>
+                                <a href="{% url 'all_payments' %}" class="btn btn-outline-danger btn-sm">
+                                    <i class="fas fa-times me-2"></i>Clear All Filters
+                                </a>
+                            </div>
+                            
+                            <div class="row g-3">
+                                <!-- Caregiver Filter -->
+                                <div class="col-md-6">
+                                    <div class="card bg-dark border-secondary">
+                                        <div class="card-body">
+                                            <h6 class="text-white-50 mb-3">Filter by Caregiver</h6>
+                                            <form method="get" id="caregiverForm" class="d-flex gap-2">
+                                                <select name="caregiver" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                                                    <option value="">All Caregivers</option>
+                                                    {% for cg in caregivers %}
+                                                    <option value="{{ cg.username }}" {% if cg.username == current_filters.caregiver %}selected{% endif %}>
+                                                        {{ cg.username }}
+                                                    </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Status Filter -->
+                                <div class="col-md-6">
+                                    <div class="card bg-dark border-secondary">
+                                        <div class="card-body">
+                                            <h6 class="text-white-50 mb-3">Filter by Status</h6>
+                                            <form method="get" id="statusForm" class="d-flex gap-2">
+                                                <select name="status" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                                                    <option value="">All Status</option>
+                                                    {% for status in status_choices %}
+                                                    <option value="{{ status }}" {% if status == current_filters.status %}selected{% endif %}>
+                                                        {{ status }}
+                                                    </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Amount Range Filter -->
+                                <div class="col-md-12">
+                                    <div class="card bg-dark border-secondary">
+                                        <div class="card-body">
+                                            <h6 class="text-white-50 mb-3">Filter by Amount Range</h6>
+                                            <form method="get" id="amountForm" class="row g-2">
+                                                <div class="col-sm-5">
+                                                    <input type="number" name="min_amount" class="form-control bg-dark text-white border-secondary" 
+                                                           value="{{ current_filters.min_amount }}" placeholder="Min Amount" min="0" step="0.01">
+                                                </div>
+                                                <div class="col-sm-5">
+                                                    <input type="number" name="max_amount" class="form-control bg-dark text-white border-secondary" 
+                                                           value="{{ current_filters.max_amount }}" placeholder="Max Amount" min="0" step="0.01">
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <button type="submit" class="btn btn-primary w-100">
+                                                        <i class="fas fa-filter"></i>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Date Filter -->
+                                <div class="col-md-12">
+                                    <div class="card bg-dark border-secondary">
+                                        <div class="card-body">
+                                            <h6 class="text-white-50 mb-3">Filter by Date Range</h6>
+                                            <form method="get" id="dateForm" class="row g-2">
+                                                <div class="col-sm-5">
+                                                    <input type="date" name="start_date" class="form-control bg-dark text-white border-secondary" 
+                                                           value="{{ current_filters.start_date }}" placeholder="Start Date">
+                                                </div>
+                                                <div class="col-sm-5">
+                                                    <input type="date" name="end_date" class="form-control bg-dark text-white border-secondary" 
+                                                           value="{{ current_filters.end_date }}" placeholder="End Date">
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <button type="submit" class="btn btn-primary w-100">
+                                                        <i class="fas fa-filter"></i>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment Statistics -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="card bg-dark border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="text-white">Total Revenue</h6>
+                                        <h3 class="text-success mb-0">₹{{ total_revenue|floatformat:2 }}</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-dark border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="text-white">Total Transactions</h6>
+                                        <h3 class="text-info mb-0">{{ total_transactions }}</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-dark border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="text-white">Average Transaction</h6>
+                                        <h3 class="text-warning mb-0">₹{{ average_transaction_amount|floatformat:2 }}</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payments Table -->
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered table-dark">
+                                <thead>
+                                    <tr>
+                                        <th class="text-white">ID</th>
+                                        <th class="text-white">Session</th> 
+                                        <th class="text-white">User</th>
+                                        <th class="text-white">Caregiver</th>
+                                        <th class="text-white">Amount</th>
+                                        <th class="text-white">Method</th>
+                                        <th class="text-white">Status</th>
+                                        <th class="text-white">Date</th>
+                                        <th class="text-white">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for payment in payments %}
+                                    <tr>
+                                        <td class="text-white">{{ payment.id }}</td>
+                                        <td class="text-white">{{ payment.session.id }}</td>
+                                        <td class="text-white">{{ payment.session.booking.user_id.username }}</td>
+                                        <td class="text-white">{{ payment.session.booking.caregiver_id.username }}</td>
+                                        <td class="text-success">₹{{ payment.amount|floatformat:2 }}</td>
+                                        <td class="text-white">{{ payment.payment_method }}</td>
+                                        <td>
+                                            <span class="badge {% if payment.status == 'Completed' %}bg-success
+                                                              {% elif payment.status == 'Failed' %}bg-danger
+                                                              {% elif payment.status == 'Pending' %}bg-warning
+                                                              {% else %}bg-info{% endif %}">
+                                                {{ payment.status }}
+                                            </span>
+                                        </td>
+                                        <td class="text-white">{{ payment.created_at|date:"d F Y H:i" }}</td>
+                                        <td>
+                                            <a href="#" class="btn btn-sm btn-info view-payment-btn" data-payment-id="{{ payment.id }}">
+                                                <i class="fas fa-eye me-1"></i>View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="9" class="text-center text-white">No payments found</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slide-item.overlay {
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+    }
+
+    .form-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .table {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 0;
+        backdrop-filter: blur(10px);
+    }
+
+    .table th {
+        background: rgba(255, 255, 255, 0.1);
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .table td {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .badge {
+        padding: 0.5em 0.8em;
+        font-weight: 500;
+        border-radius: 20px;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    .section-title h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(45deg, #fff, #36b9cc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .modal-content {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    }
+    
+    /* Enhanced modal styling */
+    .modal-dialog {
+        max-width: 500px;
+    }
+    
+    .modal-content {
+        border-radius: 0.5rem;
+        background-color: #f8f9fa;
+    }
+    
+    .modal-header {
+        background: #4e73df;
+        padding: 1.25rem 1.5rem;
+    }
+    
+    .modal-title {
+        font-weight: 600;
+        font-size: 1.25rem;
+        color: white;
+    }
+    
+    .modal-body {
+        padding: 1.5rem;
+    }
+    
+    .modal-body h6 {
+        color: #4e73df;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+    }
+    
+    .modal-body .border {
+        border-color: #dee2e6 !important;
+    }
+    
+    .modal-body .bg-light {
+        background-color: #f8f9fa !important;
+    }
+    
+    .modal-footer {
+        background: #f8f9fa;
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #dee2e6;
+    }
+    
+    .modal-footer .btn-secondary {
+        background: #858796;
+        border: none;
+        font-weight: 500;
+        padding: 0.5rem 1.25rem;
+    }
+    
+    .modal-footer .btn-secondary:hover {
+        background: #717384;
+    }
+    
+    .text-success {
+        color: #1cc88a !important;
+    }
+    
+    .text-warning {
+        color: #f6c23e !important;
+    }
+    
+    .text-danger {
+        color: #e74a3b !important;
+    }
+</style>
+
+<!-- Add a single modal for payment details -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content bg-dark text-white">
+            <div class="modal-header bg-dark border-secondary">
+                <h5 class="modal-title" id="paymentModalLabel">Payment Details</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body bg-dark">
+                <!-- Session Info -->
+                <div class="mb-4">
+                    <h6 class="text-info"><i class="fas fa-calendar-check me-2"></i>Session Information</h6>
+                    <div class="border border-secondary rounded p-3">
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-white-50">Session ID:</div>
+                            <div class="col-8 text-white" id="sessionId">Loading...</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-white-50">Start Time:</div>
+                            <div class="col-8 text-white" id="sessionStart">Loading...</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-white-50">End Time:</div>
+                            <div class="col-8 text-white" id="sessionEnd">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Payment Info -->
+                <div class="mb-4">
+                    <h6 class="text-info"><i class="fas fa-money-bill-wave me-2"></i>Payment Information</h6>
+                    <div class="border border-secondary rounded p-3">
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-white-50">Payment ID:</div>
+                            <div class="col-8 text-white" id="paymentId">Loading...</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-white-50">Amount:</div>
+                            <div class="col-8 text-white" id="paymentAmount">Loading...</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-white-50">Method:</div>
+                            <div class="col-8 text-white" id="paymentMethod">Loading...</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-white-50">Status:</div>
+                            <div class="col-8" id="paymentStatus">Loading...</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-white-50">Created At:</div>
+                            <div class="col-8 text-white" id="paymentDate">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- User Info -->
+                <div>
+                    <h6 class="text-info"><i class="fas fa-users me-2"></i>User Information</h6>
+                    <div class="border border-secondary rounded p-3">
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-white-50">User:</div>
+                            <div class="col-8 text-white" id="userName">Loading...</div>
+                        </div>
+                        <div class="row mb-2">
+                            <div class="col-4 fw-bold text-white-50">Caregiver:</div>
+                            <div class="col-8 text-white" id="caregiverName">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-dark border-secondary">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // For caregiver form submission
+        const caregiverForm = document.getElementById('caregiverForm');
+        caregiverForm.addEventListener('submit', function(e) {
+            preserveOtherFilters(this);
+        });
+
+        // For status form submission
+        const statusForm = document.getElementById('statusForm');
+        statusForm.addEventListener('submit', function(e) {
+            preserveOtherFilters(this);
+        });
+
+        // For amount form submission
+        const amountForm = document.getElementById('amountForm');
+        amountForm.addEventListener('submit', function(e) {
+            preserveOtherFilters(this);
+        });
+
+        // For date form submission
+        const dateForm = document.getElementById('dateForm');
+        dateForm.addEventListener('submit', function(e) {
+            preserveOtherFilters(this);
+        });
+
+        function preserveOtherFilters(form) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const currentFormData = new FormData(form);
+            const currentFormFields = Array.from(currentFormData.keys());
+
+            for (const [key, value] of urlParams.entries()) {
+                if (!currentFormFields.includes(key) && value) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = key;
+                    input.value = value;
+                    form.appendChild(input);
+                }
+            }
+        }
+        
+        // Function to calculate duration between two dates in hours
+        function calculateDuration(startTime, endTime) {
+            if (!startTime || !endTime) return 'N/A';
+            
+            const start = new Date(startTime);
+            const end = new Date(endTime);
+            
+            if (isNaN(start.getTime()) || isNaN(end.getTime())) return 'N/A';
+            
+            // Calculate duration in hours
+            const durationMs = end - start;
+            const durationHours = Math.round(durationMs / (1000 * 60 * 60) * 10) / 10;
+            
+            return durationHours.toFixed(1);
+        }
+
+        // Create a payments object
+        const payments = {};
+        
+        {% for payment in payments %}
+        payments[{{ payment.id }}] = {
+            id: {{ payment.id }},
+            amount: '{{ payment.amount|floatformat:2 }}',
+            payment_method: '{{ payment.payment_method }}',
+            status: '{{ payment.status }}',
+            created_at: '{{ payment.created_at|date:"d F Y H:i" }}',
+            session: {
+                id: {% if payment.session %}'{{ payment.session.id }}'{% else %}null{% endif %},
+                start_time: {% if payment.session %}'{{ payment.session.start_time|date:"d F Y H:i" }}'{% else %}null{% endif %},
+                end_time: {% if payment.session %}'{{ payment.session.end_time|date:"d F Y H:i" }}'{% else %}null{% endif %}
+            },
+            user: '{{ payment.booking.user.get_full_name|default:payment.session.booking.user_id.username }}',
+            caregiver: '{{ payment.booking.caregiver.user.get_full_name|default:payment.session.booking.caregiver_id.username }}'
+        };
+        {% endfor %}
+
+        // Handle payment detail view
+        document.querySelectorAll('.view-payment-btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const paymentId = this.getAttribute('data-payment-id');
+                const payment = payments[paymentId];
+                
+                if (payment) {
+                    // Reset status class first
+                    const statusElement = document.getElementById('paymentStatus');
+                    statusElement.className = '';
+                    
+                    // Populate payment details in modal
+                    document.getElementById('paymentId').textContent = payment.id;
+                    document.getElementById('paymentAmount').textContent = `₹${payment.amount}`;
+                    document.getElementById('paymentMethod').textContent = payment.payment_method;
+                    
+                    // Set status with color indicator
+                    statusElement.textContent = payment.status;
+                    if (payment.status.toLowerCase() === 'completed') {
+                        statusElement.classList.add('text-success');
+                    } else if (payment.status.toLowerCase() === 'pending') {
+                        statusElement.classList.add('text-warning');
+                    } else if (payment.status.toLowerCase() === 'failed') {
+                        statusElement.classList.add('text-danger');
+                    }
+                    
+                    document.getElementById('paymentDate').textContent = payment.created_at;
+                    
+                    // Session information
+                    if (payment.session && payment.session.id) {
+                        document.getElementById('sessionId').textContent = payment.session.id;
+                        document.getElementById('sessionStart').textContent = payment.session.start_time;
+                        document.getElementById('sessionEnd').textContent = payment.session.end_time;
+                    } else {
+                        document.getElementById('sessionId').textContent = 'N/A';
+                        document.getElementById('sessionStart').textContent = 'N/A';
+                        document.getElementById('sessionEnd').textContent = 'N/A';
+                    }
+                    
+                    // User information
+                    document.getElementById('userName').textContent = payment.user || 'N/A';
+                    document.getElementById('caregiverName').textContent = payment.caregiver || 'N/A';
+                    
+                    // Show modal
+                    const paymentModal = new bootstrap.Modal(document.getElementById('paymentModal'));
+                    paymentModal.show();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

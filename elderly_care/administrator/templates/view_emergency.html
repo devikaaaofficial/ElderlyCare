@@ -1,0 +1,296 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Emergency Services Management{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('../static/images/slider-2.jpg'); height: 100%; min-height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow emergency-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <h2 class="text-white">Emergency Services</h2>
+                            <p class="text-white-50">Manage emergency service locations</p>
+                        </div>
+
+
+                        <div class="d-flex justify-content-end mb-4">
+                            <a href="{% url 'add_emergency' %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add New Service
+                            </a>
+                        </div>
+
+                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                            {% for service in emergencies %}
+                            <div class="col">
+                                <div class="card h-100 service-card">
+                                    <div class="card-header bg-transparent border-0">
+                                        <h5 class="card-title text-white mb-0">{{ service.service_name }}</h5>
+                                    </div>
+                                    <div class="card-body text-white">
+                                        <div class="service-details">
+                                            <p class="mb-2">
+                                                <i class="fas fa-map-marker-alt text-danger me-2"></i>
+                                                <strong>Location:</strong> 
+                                                <a href="https://www.google.com/maps/search/?api=1&query={{ service.location|urlencode }}" 
+                                                   target="_blank" 
+                                                   class="location-link"
+                                                   title="Search location in Google Maps">
+                                                    <i class="fas fa-external-link-alt me-1"></i>
+                                                    {{ service.location }}
+                                                </a>
+                                            </p>
+                                            <p class="mb-2">
+                                                <i class="fas fa-phone text-success me-2"></i>
+                                                <strong>Phone:</strong> {{ service.phone }}
+                                            </p>
+                                            <p class="mb-2">
+                                                <i class="fas fa-map text-info me-2"></i>
+                                                <strong>Coordinates:</strong><br>
+                                                <a href="https://www.google.com/maps?q={{ service.location }},{{ service.latitude }},{{ service.longitude }}&z=15" 
+                                                   target="_blank" 
+                                                   class="coordinates-link"
+                                                   title="View exact location in Google Maps">
+                                                    <i class="fas fa-external-link-alt me-1"></i>
+                                                    {{ service.latitude }}, {{ service.longitude }}
+                                                </a>
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="card-footer bg-transparent border-0">
+                                        <div class="d-flex justify-content-between">
+                                            <a href="{% url 'edit_emergency' service.id %}" class="btn btn-outline-light btn-sm">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </a>
+                                            <button type="button" class="btn btn-danger btn-sm" 
+                                                    onclick="confirmDelete({{ service.id }}, '{{ service.service_name|escapejs }}')">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Delete Modal -->
+                                <div class="modal fade" id="deleteModal{{ service.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title text-dark">Confirm Delete</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body text-dark">
+                                                <p>Are you sure you want to delete "{{ service.service_name }}"?</p>
+                                                <p class="text-danger">This action cannot be undone.</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                <form action="{% url 'delete_emergency' service.id %}" method="POST" class="d-inline delete-form">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-danger">
+                                                        <i class="fas fa-trash"></i> Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12">
+                                <div class="alert alert-info text-center">
+                                    <i class="fas fa-info-circle me-2"></i>No emergency services found.
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slide-item.overlay {
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+    }
+
+    .emergency-card {
+        position: relative;
+        z-index: 1;
+        margin-top: 50px;
+        margin-bottom: 50px;
+        background-color: transparent;
+        backdrop-filter: blur(5px);
+        height: calc(100vh - 120px);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card-body {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+
+    .services-container {
+        flex: 1;
+        overflow-y: auto;
+        margin: 0 -1rem;
+        padding: 0 1rem;
+    }
+
+    .services-container::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .services-container::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+    }
+
+    .services-container::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+    }
+
+    .services-container::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .service-card {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(5px);
+        transition: transform 0.2s;
+    }
+
+    .service-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .service-details {
+        font-size: 0.9rem;
+    }
+
+    .service-details i {
+        width: 20px;
+        text-align: center;
+    }
+
+    .btn-danger {
+        background-color: #e74a3b;
+        border-color: #e74a3b;
+    }
+
+    .btn-danger:hover {
+        background-color: #c82333;
+        border-color: #bd2130;
+    }
+
+    .modal-content {
+        background-color: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+    }
+
+    .alert-info {
+        background-color: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 1.5rem !important;
+        }
+    }
+
+    .location-link,
+    .coordinates-link {
+        color: #8be8fd;
+        text-decoration: none;
+        transition: all 0.2s;
+        display: inline-block;
+        padding: 4px 8px;
+        margin: 4px 0;
+        border-radius: 4px;
+        background-color: rgba(139, 232, 253, 0.1);
+        word-break: break-all;
+    }
+
+    .location-link {
+        color: #ff79c6;
+        background-color: rgba(255, 121, 198, 0.1);
+    }
+
+    .location-link:hover {
+        color: #fff;
+        background-color: rgba(255, 121, 198, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .coordinates-link:hover {
+        color: #fff;
+        background-color: rgba(139, 232, 253, 0.2);
+        transform: translateY(-2px);
+    }
+
+    .location-link i,
+    .coordinates-link i {
+        font-size: 0.8em;
+    }
+</style>
+
+<script>
+    function confirmDelete(serviceId, serviceName) {
+        Swal.fire({
+            title: 'Are you absolutely sure?',
+            html: `You are about to delete "${serviceName}".<br>This action cannot be undone!`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'No, cancel',
+            reverseButtons: true,
+            focusCancel: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Create and submit form programmatically
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/delete_emergency/${serviceId}/`;
+                
+                const csrf = document.createElement('input');
+                csrf.type = 'hidden';
+                csrf.name = 'csrfmiddlewaretoken';
+                csrf.value = '{{ csrf_token }}';
+                
+                form.appendChild(csrf);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+</script>
+
+<!-- Add SweetAlert2 CDN -->
+<link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+{% endblock %}

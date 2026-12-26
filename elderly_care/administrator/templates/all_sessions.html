@@ -1,0 +1,694 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}All Sessions{% endblock %}
+
+{% block extra_head %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<style>
+    /* Custom popup styles */
+    .custom-popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.8);
+        z-index: 9999;
+        backdrop-filter: blur(5px);
+    }
+    
+    .custom-popup {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: #222;
+        border-radius: 10px;
+        padding: 20px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .custom-popup-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .custom-popup-title {
+        color: white;
+        font-size: 1.25rem;
+        margin: 0;
+    }
+    
+    .custom-popup-close {
+        background: transparent;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+    }
+    
+    .custom-popup-body {
+        color: white;
+        margin-bottom: 20px;
+    }
+    
+    .custom-popup-section {
+        margin-bottom: 15px;
+    }
+    
+    .custom-popup-section-title {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+    
+    .custom-popup-item {
+        margin-bottom: 5px;
+    }
+    
+    .custom-popup-footer {
+        text-align: right;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 15px;
+    }
+
+    /* Standard Dialog styles */
+    dialog {
+        padding: 0;
+        border: none;
+        border-radius: 6px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        width: 90%;
+        max-width: 500px;
+        background-color: #ffffff;
+        color: #333;
+        overflow: hidden;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    dialog::backdrop {
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .dialog-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 20px;
+        border-bottom: 1px solid #e0e0e0;
+        background-color: #f8f9fa;
+    }
+
+    .dialog-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+    }
+
+    .dialog-close {
+        background: transparent;
+        border: none;
+        color: #666;
+        font-size: 22px;
+        cursor: pointer;
+        padding: 0;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .dialog-close:hover {
+        color: #000;
+    }
+
+    .dialog-body {
+        padding: 20px;
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    .dialog-section {
+        margin-bottom: 20px;
+    }
+    
+    .dialog-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .dialog-section-title {
+        color: #333;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .dialog-item {
+        display: flex;
+        margin-bottom: 10px;
+        font-size: 14px;
+        line-height: 1.5;
+    }
+    
+    .dialog-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .dialog-item i {
+        margin-right: 12px;
+        color: #5c636a;
+        width: 16px;
+        text-align: center;
+        margin-top: 3px;
+    }
+    
+    .dialog-item span {
+        flex: 1;
+        color: #333;
+    }
+
+    .dialog-footer {
+        padding: 16px 20px;
+        text-align: right;
+        border-top: 1px solid #e0e0e0;
+        background-color: #f8f9fa;
+    }
+    
+    .dialog-footer .btn {
+        padding: 8px 16px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 4px;
+        background-color: #6c757d;
+        border: none;
+        color: white;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+    
+    .dialog-footer .btn:hover {
+        background-color: #5a6268;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height:100%;min-height: 150vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-12" style="height:100%; width:100%; max-width: 1300px;">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <h2 class="text-white">All Sessions</h2>
+                            <p class="text-white-50">Monitor and manage all care sessions</p>
+                        </div>
+
+                        <!-- Filter Section -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="text-white mb-0">Filters</h5>
+                                <a href="{% url 'all_sessions' %}" class="btn btn-outline-danger btn-sm">
+                                    <i class="fas fa-times me-2"></i>Clear All Filters
+                                </a>
+                            </div>
+                            
+                            <div class="row g-3">
+                                <!-- Caregiver Filter -->
+                                <div class="col-md-6">
+                                    <div class="card bg-dark border-secondary">
+                                        <div class="card-body">
+                                            <h6 class="text-white-50 mb-3">Filter by Caregiver</h6>
+                                            <form method="get" id="caregiverForm" class="d-flex gap-2">
+                                                <select name="caregiver" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                                                    <option value="">All Caregivers</option>
+                                                    {% for cg in caregivers %}
+                                                    <option value="{{ cg.username }}" {% if cg.username == current_filters.caregiver %}selected{% endif %}>
+                                                        {{ cg.username }}
+                                                    </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Status Filter -->
+                                <div class="col-md-6">
+                                    <div class="card bg-dark border-secondary">
+                                        <div class="card-body">
+                                            <h6 class="text-white-50 mb-3">Filter by Status</h6>
+                                            <form method="get" id="statusForm" class="d-flex gap-2">
+                                                <select name="status" class="form-select bg-dark text-white border-secondary" onchange="this.form.submit()">
+                                                    <option value="">All Status</option>
+                                                    {% for status in status_choices %}
+                                                    <option value="{{ status }}" {% if status == current_filters.status %}selected{% endif %}>
+                                                        {{ status }}
+                                                    </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Date Filter -->
+                                <div class="col-md-12">
+                                    <div class="card bg-dark border-secondary">
+                                        <div class="card-body">
+                                            <h6 class="text-white-50 mb-3">Filter by Date Range</h6>
+                                            <form method="get" id="dateForm" class="row g-2">
+                                                <div class="col-sm-5">
+                                                    <input type="date" name="start_date" class="form-control bg-dark text-white border-secondary" 
+                                                           value="{{ current_filters.start_date }}" placeholder="Start Date">
+                                                </div>
+                                                <div class="col-sm-5">
+                                                    <input type="date" name="end_date" class="form-control bg-dark text-white border-secondary" 
+                                                           value="{{ current_filters.end_date }}" placeholder="End Date">
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <button type="submit" class="btn btn-primary w-100">
+                                                        <i class="fas fa-filter"></i>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Session Statistics -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="card bg-dark border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="text-white">Total Sessions</h6>
+                                        <h3 class="text-info mb-0">{{ sessions|length }}</h3>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-dark border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="text-white">Completed Sessions</h6>
+                                        {% if completed_sessions %}
+                                        <h3 class="text-success mb-0">{{ completed_sessions }}</h3>
+                                        {% else %}
+                                        <h3 class="text-danger mb-0">0</h3>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-dark border-secondary">
+                                    <div class="card-body">
+                                        <h6 class="text-white">Average Duration</h6>
+                                        {% if avg_duration %}
+                                        <h3 class="text-warning mb-0">{{ avg_duration|floatformat:1 }} hours</h3>
+                                        {% else %}
+                                        <h3 class="text-danger mb-0">0</h3>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Sessions Table -->
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered table-dark">
+                                <thead>
+                                    <tr>
+                                        <th class="text-white">ID</th>
+                                        <th class="text-white">User</th>
+                                        <th class="text-white">Caregiver</th>
+                                        <th class="text-white">Date & Time</th>
+                                        <th class="text-white">Duration</th>
+                                        <th class="text-white">Status</th>
+                                        <th class="text-white">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for session in sessions %}
+                                    <tr>
+                                        <td class="text-white">{{ session.id }}</td>
+                                        <td class="text-white">{{ session.booking.user_id.username }}</td>
+                                        <td class="text-white">{{ session.booking.caregiver_id.username }}</td>
+                                        <td class="text-white">{{ session.start_time|date:"Y-m-d H:i" }}</td>
+                                        <td class="text-white">
+                                            {% with duration=session.end_time|timeuntil:session.start_time %}
+                                            {% with hours=duration|stringformat:"s"|slice:":2"|add:"0" %}
+                                            {{ hours }} hours
+                                            {% endwith %}
+                                            {% endwith %}
+                                        </td>
+                                        <td>
+                                            <span class="badge {% if session.status == 'Completed' %}bg-success
+                                                              {% elif session.status == 'Cancelled' %}bg-danger
+                                                              {% elif session.status == 'In Progress' %}bg-info
+                                                              {% else %}bg-warning{% endif %}">
+                                                {{ session.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-info view-session-btn" data-session-id="{{ session.id }}">
+                                                <i class="fas fa-eye me-1"></i>View
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="7" class="text-center text-white">No sessions found</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Standard Bootstrap Modal -->
+<div class="modal fade" id="sessionModal" tabindex="-1" aria-labelledby="sessionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="sessionModalLabel">Session Details <span id="modal-session-id"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3">Session Information</h6>
+                    <div class="mb-2">
+                        <i class="fas fa-calendar-day me-2 text-secondary"></i>
+                        <span id="modal-start-time"></span>
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-calendar-check me-2 text-secondary"></i>
+                        <span id="modal-end-time"></span>
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-clock me-2 text-secondary"></i>
+                        <span id="modal-duration"></span>
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-info-circle me-2 text-secondary"></i>
+                        <span id="modal-status"></span>
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-map-marker-alt me-2 text-secondary"></i>
+                        <span id="modal-location"></span>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-3">User Information</h6>
+                    <div class="mb-2">
+                        <i class="fas fa-user me-2 text-secondary"></i>
+                        <span id="modal-user"></span>
+                    </div>
+                    <div class="mb-2">
+                        <i class="fas fa-user-nurse me-2 text-secondary"></i>
+                        <span id="modal-caregiver"></span>
+                    </div>
+                </div>
+                <div>
+                    <h6 class="fw-bold mb-3">Feedback</h6>
+                    <div id="modal-feedback-container">
+                        <!-- Feedback will be populated here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slide-item.overlay {
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+    }
+
+    .form-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .table {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 0;
+        backdrop-filter: blur(10px);
+    }
+
+    .table th {
+        background: rgba(255, 255, 255, 0.1);
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .table td {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .badge {
+        padding: 0.5em 0.8em;
+        font-weight: 500;
+        border-radius: 20px;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    .section-title h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(45deg, #fff, #36b9cc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .modal-content {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    }
+    .modal {
+    backdrop-filter: blur(5px);
+    z-index: 1050;
+}
+
+.modal-dialog {
+    max-width: 600px;
+    pointer-events: auto;
+}
+
+.modal-content {
+    background: linear-gradient(145deg, rgba(30, 30, 30, 0.95), rgba(10, 10, 10, 0.95));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    position: relative;
+    z-index: 1051;
+}
+
+.modal-backdrop {
+    z-index: 1049;
+}
+
+.modal-open {
+    overflow: hidden;
+    padding-right: 0 !important;
+}
+
+.modal.show .modal-dialog {
+    transform: none;
+    transition: transform 0.3s ease-out;
+}
+
+.modal-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1.5rem;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.modal-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1.5rem;
+}
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Session data for each session
+        const sessionsData = [
+            {% for session in sessions %}
+            {
+                id: '{{ session.id }}',
+                startTime: '{{ session.start_time|date:"Y-m-d H:i" }}',
+                endTime: '{{ session.end_time|date:"Y-m-d H:i" }}',
+                status: '{{ session.status }}',
+                location: '{{ session.location|default:"Not specified" }}',
+                user: '{{ session.booking.user_id.username }}',
+                caregiver: '{{ session.booking.caregiver_id.username }}',
+                duration: '{% with duration=session.end_time|timeuntil:session.start_time %}{% with hours=duration|stringformat:"s"|slice:":2"|add:"0" %}{{ hours }} hours{% endwith %}{% endwith %}',
+                feedback: [
+                    {% for feedback in feedbacks %}
+                    {% if feedback.session_id.id == session.id %}
+                    {
+                        rating: '{{ feedback.rating }}',
+                        comment: '{{ feedback.comment|default:"" }}',
+                        date: '{{ feedback.created_at|date:"Y-m-d H:i" }}'
+                    }{% if not forloop.last %},{% endif %}
+                    {% endif %}
+                    {% endfor %}
+                ]
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ];
+        
+        // Initialize Bootstrap Modal
+        const sessionModal = new bootstrap.Modal(document.getElementById('sessionModal'));
+        const viewButtons = document.querySelectorAll('.view-session-btn');
+        
+        // Open modal with session details when view button is clicked
+        viewButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const sessionId = this.getAttribute('data-session-id');
+                const session = sessionsData.find(s => s.id === sessionId);
+                
+                if (session) {
+                    // Populate modal with session data
+                    document.getElementById('modal-session-id').textContent = '#' + session.id;
+                    document.getElementById('modal-start-time').textContent = 'Start Time: ' + session.startTime;
+                    document.getElementById('modal-end-time').textContent = 'End Time: ' + session.endTime;
+                    document.getElementById('modal-duration').textContent = 'Duration: ' + session.duration;
+                    document.getElementById('modal-status').textContent = 'Status: ' + session.status;
+                    document.getElementById('modal-location').textContent = 'Location: ' + session.location;
+                    document.getElementById('modal-user').textContent = 'User: ' + session.user;
+                    document.getElementById('modal-caregiver').textContent = 'Caregiver: ' + session.caregiver;
+                    
+                    // Populate feedback
+                    const feedbackContainer = document.getElementById('modal-feedback-container');
+                    feedbackContainer.innerHTML = '';
+                    
+                    if (session.feedback && session.feedback.length > 0) {
+                        session.feedback.forEach(fb => {
+                            const feedbackElement = document.createElement('div');
+                            feedbackElement.className = 'mb-3 p-3 border border-secondary rounded';
+                            
+                            const ratingElement = document.createElement('div');
+                            ratingElement.className = 'mb-2';
+                            ratingElement.innerHTML = '<strong>Rating:</strong> ' + fb.rating + '/5 <span class="text-warning">' + 
+                                                     '★'.repeat(parseInt(fb.rating)) + '</span>';
+                            
+                            const commentElement = document.createElement('div');
+                            commentElement.className = 'mb-2';
+                            commentElement.innerHTML = '<strong>Comment:</strong> ' + (fb.comment || 'No comment provided');
+                            
+                            const dateElement = document.createElement('div');
+                            dateElement.className = 'text-muted small';
+                            dateElement.textContent = 'Submitted on: ' + fb.date;
+                            
+                            feedbackElement.appendChild(ratingElement);
+                            feedbackElement.appendChild(commentElement);
+                            feedbackElement.appendChild(dateElement);
+                            
+                            feedbackContainer.appendChild(feedbackElement);
+                        });
+                    } else {
+                        feedbackContainer.innerHTML = '<div class="text-muted"><i class="fas fa-info-circle me-2"></i>No feedback provided yet</div>';
+                    }
+                    
+                    // Show modal
+                    sessionModal.show();
+                }
+            });
+        });
+
+        // For caregiver form submission
+        const caregiverForm = document.getElementById('caregiverForm');
+        if (caregiverForm) {
+            caregiverForm.addEventListener('submit', function(e) {
+                preserveOtherFilters(this);
+            });
+        }
+
+        // For status form submission
+        const statusForm = document.getElementById('statusForm');
+        if (statusForm) {
+            statusForm.addEventListener('submit', function(e) {
+                preserveOtherFilters(this);
+            });
+        }
+
+        // For date form submission
+        const dateForm = document.getElementById('dateForm');
+        if (dateForm) {
+            dateForm.addEventListener('submit', function(e) {
+                preserveOtherFilters(this);
+            });
+        }
+
+        function preserveOtherFilters(form) {
+            const urlParams = new URLSearchParams(window.location.search);
+            const currentFormData = new FormData(form);
+            const currentFormFields = Array.from(currentFormData.keys());
+
+            for (const [key, value] of urlParams.entries()) {
+                if (!currentFormFields.includes(key) && value) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = key;
+                    input.value = value;
+                    form.appendChild(input);
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

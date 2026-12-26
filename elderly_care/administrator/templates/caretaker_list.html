@@ -1,0 +1,219 @@
+{% extends "layout.html" %}
+{% load static %}
+{% block content %}
+
+<div class="slide-item overlay" style="background-image: url('../static/images/slider-2.jpg'); height: 100%; min-height: 100vh;">
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <div class="card shadow caretaker-list-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h2 class="text-white mb-0">Caregiver Applications</h2>
+                                <a href="{% url 'approved_caretaker' %}" class="btn btn-success">
+                                    <i class="fas fa-check-circle"></i> View Approved Caregivers
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-hover w-100">
+                                <thead>
+                                    <tr>
+                                        <th class="text-dark">S.No</th>
+                                        <th class="text-dark">Profile</th>
+                                        <th class="text-dark">Name</th>
+                                        <th class="text-dark">Email</th>
+                                        <th class="text-dark">Experience</th>
+                                        <th class="text-dark">Certification</th>
+                                        <th class="text-dark">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for user in users %}
+                                    <tr>
+                                        <td class="text-dark">{{ forloop.counter }}</td>
+                                        <td class="text-dark">
+                                            {% if user.image %}
+                                                <img src="{{ user.image.url }}" alt="Profile" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
+                                            {% else %}
+                                                <img src="{% static 'images/default_profile.jpg' %}" alt="Default Profile" class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-dark">{{ user.get_full_name }}</td>
+                                        <td class="text-dark">{{ user.email }}</td>
+                                        <td class="text-dark">{{ user.get_experience_display }}</td>
+                                        <td class="text-dark">
+                                            {% if user.certification %}
+                                                <a href="{{ user.certification.url }}" target="_blank" class="btn btn-sm btn-outline-dark">
+                                                    <i class="fas fa-file-pdf"></i> View
+                                                </a>
+                                            {% else %}
+                                                <span class="text-white-50">Not provided</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <a href="{% url 'approve_care_giver' user.id %}" class="btn btn-success btn-sm">
+                                                    <i class="fas fa-check"></i> Approve
+                                                </a>
+                                                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectModal{{ user.id }}">
+                                                    <i class="fas fa-times"></i> Reject
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Reject Modal -->
+                                    <div class="modal fade" id="rejectModal{{ user.id }}" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Confirm Rejection</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Are you sure you want to reject {{ user.get_full_name }}'s application?</p>
+                                                    <p class="text-danger">This action cannot be undone.</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                    <form method="post" action="{% url 'reject_care_giver' user.id %}">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-danger">Reject</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="8" class="text-center text-dark">No pending caregiver applications</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slide-item.overlay {
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+    }
+
+    .caretaker-list-card {
+        position: relative;
+        z-index: 1;
+        margin-top: 50px;
+        margin-bottom: 50px;
+        background-color: transparent;
+        backdrop-filter: blur(5px);
+    }
+
+    .table {
+        color: #fff;
+        width: 100%;
+    }
+
+    .table th {
+        border-top: none;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .table td {
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .btn-success {
+        background-color: #1cc88a;
+        border-color: #1cc88a;
+        font-weight: 500;
+    }
+
+    .btn-success:hover {
+        background-color: #17a673;
+        border-color: #169b6b;
+    }
+
+    .btn-danger {
+        background-color: #e74a3b;
+        border-color: #e74a3b;
+    }
+
+    .btn-danger:hover {
+        background-color: #c82333;
+        border-color: #bd2130;
+    }
+
+    .btn-outline-light {
+        border-color: rgba(255, 255, 255, 0.5);
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .btn-outline-light:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        color: #fff;
+    }
+
+    .modal-content {
+        background-color: rgba(255, 255, 255, 0.95);
+        border-radius: 15px;
+    }
+
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 1.5rem !important;
+        }
+        
+        .table-responsive {
+            margin: 0 -1.5rem;
+        }
+        
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .btn-group .btn {
+            width: 100%;
+        }
+
+        .d-flex {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .btn-success {
+            width: 100%;
+        }
+
+        .table th,
+        .table td {
+            white-space: normal;
+        }
+    }
+</style>
+
+{% endblock %} 

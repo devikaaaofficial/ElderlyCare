@@ -1,0 +1,180 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}User Details{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('../static/images/slider-2.jpg'); height: 100%; min-height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <h2 class="text-white">User Details</h2>
+                            <p class="text-white-50">View and manage user information</p>
+                        </div>
+
+                        <div class="user-profile mb-4">
+                            <div class="row">
+                                <div class="col-md-4 text-center">
+                                    <div class="profile-image mb-3">
+                                        {% if user.profile_picture %}
+                                            <img src="{{ user.profile_picture.url }}" alt="{{ user.username }}" class="img-fluid rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                                        {% else %}
+                                            <img src="{% static 'images/default_profile.png' %}" alt="Default Profile" class="img-fluid rounded-circle" style="width: 150px; height: 150px; object-fit: cover;">
+                                        {% endif %}
+                                    </div>
+                                    <h4 class="text-white">{{ user.username }}</h4>
+                                    <p class="text-white-50">{{ user.email }}</p>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="user-info">
+                                        <div class="info-item mb-3">
+                                            <h5 class="text-white">Basic Information</h5>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <p class="text-white-50 mb-1">Full Name:</p>
+                                                    <p class="text-white">{{ user.first_name }} {{ user.last_name }}</p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p class="text-white-50 mb-1">Phone:</p>
+                                                    <p class="text-white">{{ user.phone }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="info-item mb-3">
+                                            <h5 class="text-white">Account Information</h5>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <p class="text-white-50 mb-1">User Type:</p>
+                                                    <p class="text-white">
+                                                        {% if user.user_type == 1 %}
+                                                            Family Member
+                                                        {% elif user.user_type == 2 %}
+                                                            Caregiver
+                                                        {% else %}
+                                                            Admin
+                                                        {% endif %}
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p class="text-white-50 mb-1">Status:</p>
+                                                    <p class="text-white">
+                                                        {% if user.is_active %}
+                                                            <span class="badge bg-success">Active</span>
+                                                        {% else %}
+                                                            <span class="badge bg-danger">Inactive</span>
+                                                        {% endif %}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="info-item">
+                                            <h5 class="text-white">Additional Information</h5>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <p class="text-white-50 mb-1">Joined Date:</p>
+                                                    <p class="text-white">{{ user.date_joined|date:"M d, Y" }}</p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p class="text-white-50 mb-1">Last Login:</p>
+                                                    <p class="text-white">{{ user.last_login|date:"M d, Y H:i" }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% if user.user_type == 2 and performance %}
+                        <div class="caregiver-performance mt-4">
+                            <h5 class="text-white mb-3">Performance Metrics</h5>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="metric-card text-center p-3">
+                                        <h6 class="text-white-50">Total Sessions</h6>
+                                        <h3 class="text-white">{{ performance.total_sessions }}</h3>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="metric-card text-center p-3">
+                                        <h6 class="text-white-50">Completed</h6>
+                                        <h3 class="text-white">{{ performance.completed_sessions }}</h3>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="metric-card text-center p-3">
+                                        <h6 class="text-white-50">Average Rating</h6>
+                                        <h3 class="text-white">{{ performance.average_rating|floatformat:1 }}</h3>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="metric-card text-center p-3">
+                                        <h6 class="text-white-50">Total Earnings</h6>
+                                        <h3 class="text-white">₹{{ performance.total_earnings }}</h3>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="text-center mt-4">
+                            <a href="{% url 'manage_users' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Users
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-card {
+        background-color: rgba(0, 0, 0, 0.7);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .info-item {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        padding: 15px;
+    }
+
+    .metric-card {
+        background-color: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .metric-card:hover {
+        transform: translateY(-5px);
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .badge {
+        padding: 0.5em 0.8em;
+        font-weight: 500;
+        border-radius: 20px;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+
+    .btn {
+        padding: 0.5rem 1.5rem;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+</style>
+{% endblock %} 
