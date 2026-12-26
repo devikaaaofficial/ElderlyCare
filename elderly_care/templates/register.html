@@ -1,0 +1,249 @@
+{% extends "layout.html" %}
+{% load static %}
+{%block content%}
+
+<div class="slide-item overlay" style="background-image: url('../static/images/slider-2.jpg'); height: 100%; min-height: 130vh; padding: 50px 0;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow-lg">
+                    <div class="card-body p-5">
+                        <h2 class="text-center text-white mb-4">Create Your Account</h2>
+                        <p class="text-center text-white mb-4">Join our elderly care community today</p>
+                        
+                        <form method="post" class="register-form" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-md-6 pe-md-4">
+                                    <!-- Left Column -->
+                                   
+                                    <div class="form-group">
+                                        <p>{{ form.first_name }}</p>
+                                        {% if form.first_name.errors %}
+                                            <div class="errorlist">{{ form.first_name.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="form-group">
+                                        <p>{{ form.username }}</p>
+                                        {% if form.username.errors %}
+                                            <div class="errorlist">{{ form.username.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <p>{{ form.phone }}</p>
+                                        {% if form.phone.errors %}
+                                            <div class="errorlist">{{ form.phone.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="form-group">
+                                        <p>{{ form.emergency_contact_name }}</p>
+                                        {% if form.emergency_contact_name.errors %}
+                                            <div class="errorlist">{{ form.emergency_contact_name.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                   
+                                    <div class="form-group">
+                                        <p>{{ form.gender }}</p>
+                                        {% if form.gender.errors %}
+                                            <div class="errorlist">{{ form.gender.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="form-group">
+                                        <p>{{ form.medical_conditions }}</p>
+                                        {% if form.medical_conditions.errors %}
+                                            <div class="errorlist">{{ form.medical_conditions.errors }}</div>
+                                        {% endif %}
+                                        {% if form.medical_conditions.help_text %}
+                                            <div class="helptext">{{ form.medical_conditions.help_text }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="form-group">
+                                        <p>{{ form.password }}</p>
+                                        {% if form.password.errors %}
+                                            <div class="errorlist">{{ form.password.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                </div>
+                                <div class="col-md-6 ps-md-4">
+                                    <!-- Right Column -->
+                                    <div class="form-group">
+                                        <p>{{ form.last_name }}</p>
+                                        {% if form.last_name.errors %}
+                                            <div class="errorlist">{{ form.last_name.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="form-group">
+                                        <p>{{ form.email }}</p>
+                                        {% if form.email.errors %}
+                                            <div class="errorlist">{{ form.email.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="form-group">
+                                        <p>{{ form.date_of_birth }}</p>
+                                        {% if form.date_of_birth.errors %}
+                                            <div class="errorlist">{{ form.date_of_birth.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <p>{{ form.emergency_contact_phone }}</p>
+                                        {% if form.emergency_contact_phone.errors %}
+                                            <div class="errorlist">{{ form.emergency_contact_phone.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="form-group">
+                                        <p>{{ form.image }}</p>
+                                        {% if form.image.errors %}
+                                            <div class="errorlist">{{ form.image.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                   
+                                    <div class="form-group">
+                                        <p>{{ form.address }}</p>
+                                        {% if form.address.errors %}
+                                            <div class="errorlist">{{ form.address.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                   
+                                    <div class="form-group">
+                                        <p>{{ form.password2 }}</p>
+                                        {% if form.password2.errors %}
+                                            <div class="errorlist">{{ form.password2.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                    
+                                </div>
+                            </div>
+                            
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    {% if request.session.ut %}
+                                    <button type="submit" class="btn btn-primary w-100 py-2">Update Account</button>
+
+
+                                    {% else %}
+                                    <button type="submit" class="btn btn-primary w-100 py-2">Create Account</button>
+
+                                    <p class="text-center text-white mt-4">
+                                        Already have an account? <a href="/login/" class="text-primary">Login here</a>
+                                    </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slide-item.overlay {
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+    }
+    .card {
+        margin-top: 50px;
+        margin-bottom: 50px;
+        border: none;
+        border-radius: 10px;
+        background-color: transparent;
+    }
+    
+    .card-body {
+        padding: 2rem;
+    }
+    
+    .form-control, select, textarea {
+        border: 1px solid #e0e0e0;
+        border-radius: 5px;
+        padding: 0.75rem 1rem;
+        background-color: rgba(255, 255, 255, 0.9);
+        width: 100%;
+    }
+    
+    .form-control:focus, select:focus, textarea:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        background-color: #fff;
+    }
+    
+    .btn-primary {
+        background-color: #007bff;
+        border: none;
+        padding: 0.75rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        background-color: #0056b3;
+        transform: translateY(-1px);
+    }
+    
+    
+    .text-primary {
+        color: #007bff !important;
+    }
+    
+    form p {
+        margin-bottom: 1.5rem;
+    }
+    
+    form p label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: white;
+        font-weight: 500;
+    }
+    input{
+        padding: 10px;
+        height: 70px;
+    }
+    
+    .helptext {
+        display: block;
+        font-size: 0.875rem;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 0.25rem;
+    }
+    
+    .errorlist {
+        color: #dc3545;
+        list-style: none;
+        padding: 0;
+        margin: 0.5rem 0;
+        background-color: rgba(220, 53, 69, 0.1);
+        padding: 0.5rem;
+        border-radius: 4px;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .col-md-6.pe-md-4, .col-md-6.ps-md-4 {
+            padding-left: 15px !important;
+            padding-right: 15px !important;
+        }
+    }
+</style>
+
+{% endblock %} 
+

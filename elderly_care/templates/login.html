@@ -1,0 +1,106 @@
+{% extends "layout.html" %}
+{% load static %}
+{%block content%}
+
+<div class="slide-item overlay" style="background-image: url('../static/images/slider-2.jpg'); height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-lg">
+                    <div class="card-body p-5">
+                        <h2 class="text-center text-white mb-4">Welcome Back</h2>
+                        <p class="text-center text-white mb-4">Please login to access your account</p>
+                        
+                        <form method="post" class="login-form">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <div class="d-flex justify-content-center align-items-center mb-4">
+                                <a href="/reset_password" class="text-primary">Forgot Password?</a>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 py-2">Login</button>
+                            <p class="text-center text-white mt-4">
+                                Don't have an account? <a href="/register" class="text-primary">Register here</a>
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slide-item.overlay {
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+    }
+    .card {
+        margin-top: 100px;
+        border: none;
+        border-radius: 10px;
+        background-color: transparent;
+    }
+    
+    .card-body {
+        padding: 2rem;
+    }
+    
+    .form-control {
+        border: 1px solid #e0e0e0;
+        border-radius: 5px;
+        padding: 0.75rem 1rem;
+    }
+    
+    .form-control:focus {
+        border-color: #007bff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    
+    .btn-primary {
+        background-color: #007bff;
+        border: none;
+        padding: 0.75rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        background-color: #0056b3;
+        transform: translateY(-1px);
+    }
+    
+    .text-primary {
+        color: #007bff !important;
+    }
+    
+    form p {
+        margin-bottom: 1rem;
+    }
+    
+    form p label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: white;
+        font-weight: 500;
+    }
+    
+    form p input {
+        width: 100%;
+    }
+</style>
+
+{% endblock %} 
+
+
