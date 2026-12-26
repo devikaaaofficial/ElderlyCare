@@ -1,0 +1,666 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Booking Details{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 100vh;">
+    <div class="container py-5" style="margin-top: 100px;">
+        <div class="booking-details-container">
+            <!-- Header Section -->
+            <div class="booking-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="booking-title">Booking Details</h1>
+                        <p class="booking-id">ID: #{{ booking.id }}</p>
+                    </div>
+                    <span class="status-badge {% if booking.a_status == 'Accepted' %}accepted
+                                            {% elif booking.a_status == 'Rejected' %}rejected
+                                            {% elif booking.a_status == 'Completed' %}completed
+                                            {% else %}pending{% endif %}">
+                        {{ booking.a_status }}
+                    </span>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="content-grid">
+                <!-- User Information Card -->
+                <div class="info-card user-info">
+                    <div class="card-header">
+                        <h2><i class="fas fa-user-circle"></i> User Information</h2>
+                        <span class="badge client-badge">CLIENT</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="user-profile">
+                            {% if booking.user_id.image %}
+                            <img src="{{ booking.user_id.image.url }}" alt="{{ booking.user_id.username }}" class="profile-image">
+                            {% else %}
+                            <div class="profile-placeholder">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            {% endif %}
+                            <div class="user-details">
+                                <h3>{{ booking.user_id.username }}</h3>
+                                <p><i class="fas fa-map-marker-alt"></i> {{ booking.user_id.place }}</p>
+                            </div>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div class="info-content">
+                                    <label>Email</label>
+                                    <span class="text-truncate">{{ booking.user_id.email }}</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-content">
+                                    <label>Phone</label>
+                                    <span>{{ booking.user_id.phone }}</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-content">
+                                    <label>Date of Birth</label>
+                                    <span>{{ booking.user_id.date_of_birth|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-content">
+                                    <label>Gender</label>
+                                    <span>{{ booking.user_id.gender }}</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-content">
+                                    <label>Address</label>
+                                    <span class="text-wrap">{{ booking.user_id.address }}</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-content">
+                                    <label>City</label>
+                                    <span>{{ booking.user_id.place }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Information Card -->
+                <div class="info-card booking-info">
+                    <div class="card-header">
+                        <h2><i class="fas fa-calendar-check"></i> Booking Information</h2>
+                        <span class="badge service-badge">SERVICE</span>
+                    </div>
+                    <div class="card-content">
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <div>
+                                    <label>Service: </label>
+                                    <span>{{ booking.id }}</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div>
+                                    <label>Date: </label>
+                                    <span>{{ booking.created_at|date:"M d, Y" }}</span>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <div>
+                                    <label>Location: </label>
+                                    <span>{{ booking.user_id.place }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="session-actions mt-4">
+                            <a href="{% url 'view_user_sessions' booking.id %}" class="btn btn-outline-glow">
+                                <i class="fas fa-calendar-alt me-2"></i>View Sessions
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Health Reports Section -->
+            <div class="info-card health-reports">
+                <div class="card-header">
+                    <h2><i class="fas fa-file-medical"></i> Health Reports</h2>
+                    <a href="{% url 'caretaker_view_report' booking.user_id.id %}" class="view-all-btn">
+                        VIEW ALL REPORTS
+                    </a>
+                </div>
+                <div class="card-content">
+                    {% if reports %}
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>DATE</th>
+                                    <th>BLOOD PRESSURE</th>
+                                    <th>HEART RATE</th>
+                                    <th>BLOOD SUGAR</th>
+                                    <th>CHOLESTEROL</th>
+                                    <th>BMI</th>
+                                    <th>HEALTH STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in reports %}
+                                <tr>
+                                    <td>{{ report.created_at|date:"M d, Y" }}</td>
+                                    <td>{{ report.bp }}</td>
+                                    <td>{{ report.heart_rate }}</td>
+                                    <td>{{ report.sugar }}</td>
+                                    <td>{{ report.cholestrol }}</td>
+                                    <td>{{ report.bmi }}</td>
+                                    <td>
+                                        <span class="health-status {% if report.health_status == 'Good' %}status-good
+                                                                 {% elif report.health_status == 'Fair' %}status-fair
+                                                                 {% else %}status-poor{% endif %}">
+                                            {{ report.health_status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-file-medical"></i>
+                        <p>No health reports available</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Feedback Section -->
+            {% if feedbacks %}
+            <div class="info-card feedback-section">
+                <div class="card-header">
+                    <h2><i class="fas fa-comments"></i> Feedback</h2>
+                </div>
+                <div class="card-content">
+                    <div class="feedback-grid">
+                        {% for feedback in feedbacks %}
+                        <div class="feedback-card">
+                            <div class="feedback-header">
+                                <div class="rating">
+                                    {% for i in "12345"|make_list %}
+                                    <i class="{% if forloop.counter <= feedback.rating %}fas{% else %}far{% endif %} fa-star"></i>
+                                    {% endfor %}
+                                </div>
+                                <span class="feedback-date">{{ feedback.created_at|date:"M d, Y" }}</span>
+                            </div>
+                            <div class="feedback-content">
+                                <p>{{ feedback.comments }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Button -->
+            <div class="action-buttons">
+                <a href="{% url 'user_bookings' %}" class="back-btn">
+                    <i class="fas fa-arrow-left"></i> Back to Bookings
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slide-item.overlay {
+        min-height: 100vh;
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+    }
+
+    .booking-details-container {
+        position: relative;
+        z-index: 1;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .booking-header {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 2rem;
+        border-radius: 15px;
+        margin-bottom: 2rem;
+        backdrop-filter: blur(10px);
+    }
+
+    .booking-title {
+        font-size: 2.5rem;
+        background: linear-gradient(45deg, #3a7bd5, #00d2ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+    }
+
+    .booking-id {
+        color: rgba(255, 255, 255, 0.6);
+        margin: 0.5rem 0 0;
+        font-size: 1.1rem;
+    }
+
+    .status-badge {
+        padding: 0.5rem 1.5rem;
+        border-radius: 20px;
+        font-weight: 500;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+    }
+
+    .status-badge.accepted {
+        background: linear-gradient(45deg, #00b09b, #96c93d);
+        color: white;
+    }
+
+    .status-badge.rejected {
+        background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        color: white;
+    }
+
+    .status-badge.completed {
+        background: linear-gradient(45deg, #2193b0, #6dd5ed);
+        color: white;
+    }
+
+    .status-badge.pending {
+        background: linear-gradient(45deg, #f7971e, #ffd200);
+        color: white;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .info-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        overflow: hidden;
+        backdrop-filter: blur(10px);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-header {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .card-header h2 {
+        color: white;
+        margin: 0;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .card-header h2 i {
+        color: #00d2ff;
+    }
+
+    .card-content {
+        padding: 1.5rem;
+    }
+
+    .user-profile {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-image {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #00d2ff;
+        box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+    }
+
+    .profile-placeholder {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: rgba(0, 210, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: #00d2ff;
+        border: 4px solid #00d2ff;
+    }
+
+    .user-details h3 {
+        font-size: 1.8rem;
+        color: white;
+        margin: 0 0 0.5rem;
+        font-weight: 600;
+    }
+
+    .user-details p {
+        color: rgba(255, 255, 255, 0.7);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.1rem;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+
+    .info-item {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1.25rem;
+        border-radius: 12px;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .info-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .info-item i {
+        width: 40px;
+        height: 40px;
+        background: rgba(0, 210, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #00d2ff;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .info-content {
+        flex: 1;
+        min-width: 0; /* Enables text truncation */
+    }
+
+    .info-content label {
+        display: block;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    .info-content span {
+        display: block;
+        color: white;
+        font-size: 1.1rem;
+        line-height: 1.4;
+        word-wrap: break-word;
+    }
+
+    .text-truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .text-wrap {
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    .client-badge, .service-badge {
+        background: rgba(0, 210, 255, 0.1);
+        color: #00d2ff;
+        padding: 0.5rem 1rem;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 0.5rem;
+    }
+
+    .custom-table th {
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.7);
+        font-weight: 500;
+        padding: 1rem;
+        text-align: left;
+        font-size: 0.9rem;
+    }
+
+    .custom-table td {
+        background: rgba(255, 255, 255, 0.03);
+        color: white;
+        padding: 1rem;
+    }
+
+    .custom-table tr:hover td {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .health-status {
+        padding: 0.35rem 1rem;
+        border-radius: 15px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .status-good {
+        background: rgba(0, 200, 83, 0.1);
+        color: #00c853;
+    }
+
+    .status-fair {
+        background: rgba(255, 152, 0, 0.1);
+        color: #ff9800;
+    }
+
+    .status-poor {
+        background: rgba(244, 67, 54, 0.1);
+        color: #f44336;
+    }
+
+    .view-all-btn {
+        background: linear-gradient(45deg, #3a7bd5, #00d2ff);
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 20px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .view-all-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 210, 255, 0.3);
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 0;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+
+    .feedback-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .feedback-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        padding: 1.5rem;
+        transition: transform 0.3s ease;
+    }
+
+    .feedback-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .feedback-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .rating {
+        color: #ffd700;
+    }
+
+    .feedback-date {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.9rem;
+    }
+
+    .feedback-content p {
+        color: white;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .action-buttons {
+        text-align: center;
+        margin-top: 2rem;
+    }
+
+    .back-btn {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: 25px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .session-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .btn-outline-glow {
+        background: rgba(0, 210, 255, 0.1);
+        color: #00d2ff;
+        border: 1px solid #00d2ff;
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-glow:hover {
+        background: rgba(0, 210, 255, 0.2);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 210, 255, 0.2);
+        color: #00d2ff;
+    }
+
+    @media (max-width: 768px) {
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-header {
+            padding: 1.5rem;
+        }
+
+        .booking-title {
+            font-size: 2rem;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .user-profile {
+            flex-direction: column;
+            text-align: center;
+            gap: 1rem;
+        }
+
+        .user-details {
+            text-align: center;
+        }
+
+        .user-details p {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %} 

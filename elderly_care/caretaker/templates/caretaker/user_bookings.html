@@ -1,0 +1,363 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<!-- Add Bootstrap JS and jQuery before the content -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 100vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-12">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <h2 class="text-white">My Bookings</h2>
+                            <p class="text-white-50">Manage your care sessions</p>
+                        </div>
+
+                        <!-- Filter Section -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="text-white mb-0">Filters</h5>
+                                <a href="{% url 'user_bookings' %}" class="btn btn-outline-danger btn-sm">
+                                    <i class="fas fa-times me-2"></i>Clear All Filters
+                                </a>
+                            </div>
+                            
+                            <div class="row g-3">
+                                <!-- Status Filter -->
+                                <div class="col-md-6">
+                                    <div class="card bg-dark border-secondary">
+                                        <div class="card-body">
+                                            <h6 class="text-white-50 mb-3">Filter by Status</h6>
+                                            <form method="get" class="d-flex gap-2" id="statusForm">
+                                                <select name="status" class="form-select bg-dark text-white border-secondary flex-grow-1" onchange="this.form.submit()">
+                                                    <option value="all">All Status</option>
+                                                    {% for status in status_choices %}
+                                                    <option value="{{ status }}" {% if status == current_status %}selected{% endif %}>
+                                                        {{ status }}
+                                                    </option>
+                                                    {% endfor %}
+                                                </select>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Date Filter -->
+                                <div class="col-md-6">
+                                    <div class="card bg-dark border-secondary">
+                                        <div class="card-body">
+                                            <h6 class="text-white-50 mb-3">Filter by Date Range</h6>
+                                            <form method="get" class="row g-2" id="dateForm">
+                                                <div class="col-sm-5">
+                                                    <input type="date" name="start_date" class="form-control bg-dark text-white border-secondary" 
+                                                           value="{{ start_date }}" placeholder="Start Date">
+                                                </div>
+                                                <div class="col-sm-5">
+                                                    <input type="date" name="end_date" class="form-control bg-dark text-white border-secondary" 
+                                                           value="{{ end_date }}" placeholder="End Date">
+                                                </div>
+                                                <div class="col-sm-2">
+                                                    <button type="submit" class="btn btn-primary w-100">
+                                                        <i class="fas fa-filter"></i>
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table  table-hover">
+                                <thead>
+                                    <tr>
+                                        <th class="text-white">S.No</th>
+                                        <th class="text-white">User</th>
+                                        <th class="text-white">Status</th>
+                                        <th class="text-white">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking in bookings %}
+                                    <tr class="booking-row">
+                                        <td class="text-dark"  >{{ forloop.counter }}</td>
+                                        <td class="text-dark">
+                                            <div class="d-flex align-items-center">
+                                                {% if booking.user_id.image %}
+                                                <img src="{{ booking.user_id.image.url }}" alt="{{ booking.user_id.username }}" 
+                                                     class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                                {% else %}
+                                                <div class="rounded-circle me-2 bg-secondary" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                                    <i class="fas fa-user text-white"></i>
+                                                </div>
+                                                {% endif %}
+                                                <div>
+                                                    <div class="text-dark">{{ booking.user_id.username }}</div>
+                                                    <small class="text-dark-50">{{ booking.user_id.place }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-dark">
+                                            <span class="badge {% if booking.a_status == 'Accepted' %}bg-success
+                                                              {% elif booking.a_status == 'Rejected' %}bg-danger
+                                                              {% elif booking.a_status == 'Completed' %}bg-info
+                                                              {% else %}bg-warning{% endif %}">
+                                                {{ booking.a_status }}
+                                            </span>
+                                        </td>
+                                        <td class="text-dark">
+                                            <div class="d-flex gap-2">
+                                                {% if booking.a_status == 'Rejected' %}
+                                                <p>Rejected</p>
+                                                {% else %}
+                                                <a href="{% url 'booking_details' booking.id %}" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye me-1"></i>View Details
+                                                </a>
+                                                {% endif %}
+                                                {% if booking.a_status == 'Booked' %}
+                                                <button type="button" class="btn btn-sm btn-success" 
+                                                        data-bs-toggle="modal" 
+                                                        data-bs-target="#updateStatusModal{{ booking.id }}">
+                                                    <i class="fas fa-edit me-1"></i>Update
+                                                </button>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Move all modals outside the table -->
+{% for booking in bookings %}
+{% if booking.a_status == 'Booked' %}
+<div class="modal fade" id="updateStatusModal{{ booking.id }}" tabindex="-1" aria-labelledby="updateStatusModalLabel{{ booking.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark text-white">
+            <div class="modal-header border-bottom border-secondary">
+                <h5 class="modal-title" id="updateStatusModalLabel{{ booking.id }}">Update Booking Status</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'update_booking_status' booking.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Select Status</label>
+                        <select name="a_status" class="form-select bg-dark text-white border-secondary">
+                            <option value="Accepted">Accept</option>
+                            <option value="Rejected">Reject</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Update Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+<style>
+    .slide-item.overlay {
+        min-height: 100vh;
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+    }
+
+    .form-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .table {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 0;
+        backdrop-filter: blur(10px);
+    }
+
+    .table th {
+        background: rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.9);
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .table td {
+        color: rgba(255, 255, 255, 0.8);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .booking-row {
+        transition: all 0.3s ease;
+    }
+
+    .booking-row:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .badge {
+        padding: 0.5em 0.8em;
+        font-weight: 500;
+        border-radius: 20px;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    .btn-sm:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .section-title h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(45deg, #fff, #36b9cc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .section-title p {
+        font-size: 1.1rem;
+        opacity: 0.8;
+    }
+
+    .gap-2 {
+        gap: 0.5rem;
+    }
+
+    .d-flex {
+        display: flex;
+    }
+
+    /* Filter Styles */
+    .form-control, .form-select {
+        height: 38px;
+        font-size: 0.9rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background-color: #212529;
+        border-color: #0d6efd;
+        color: #fff;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+
+    .btn {
+        height: 45px;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-outline-danger {
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        color: #fff;
+    }
+
+    .card.bg-dark {
+        background: rgba(33, 37, 41, 0.5) !important;
+        backdrop-filter: blur(10px);
+    }
+
+    .form-select option {
+        background-color: #212529;
+        color: #fff;
+    }
+</style>
+
+<!-- Initialize Bootstrap modals -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var modals = document.querySelectorAll('.modal');
+        modals.forEach(function(modal) {
+            new bootstrap.Modal(modal);
+        });
+
+        // For status form submission
+        const statusForm = document.getElementById('statusForm');
+        statusForm.addEventListener('submit', function(e) {
+            // Preserve date filter if exists
+            const startDate = new URLSearchParams(window.location.search).get('start_date');
+            const endDate = new URLSearchParams(window.location.search).get('end_date');
+            if (startDate) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'start_date';
+                input.value = startDate;
+                this.appendChild(input);
+            }
+            if (endDate) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'end_date';
+                input.value = endDate;
+                this.appendChild(input);
+            }
+        });
+
+        // For date form submission
+        const dateForm = document.getElementById('dateForm');
+        dateForm.addEventListener('submit', function(e) {
+            // Preserve status filter if exists
+            const status = new URLSearchParams(window.location.search).get('status');
+            if (status) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'status';
+                input.value = status;
+                this.appendChild(input);
+            }
+        });
+    });
+</script>
+{% endblock %} 

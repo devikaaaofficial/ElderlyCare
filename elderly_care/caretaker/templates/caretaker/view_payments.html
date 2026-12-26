@@ -1,0 +1,221 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Payment History{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 100vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-5">
+                            <div class="title-icon mb-4">
+                                <i class="fas fa-credit-card fa-3x text-gradient-icon"></i>
+                            </div>
+                            <h2 class="text-gradient mb-3">Payment History</h2>
+                            <p class="text-white-50">View your payment details and transaction history</p>
+                        </div>
+
+                        {% if payments %}
+                        <div class="payment-container">
+                            {% for payment in payments %}
+                            <div class="payment-card">
+                                <div class="payment-header">
+                                    <div class="payment-info">
+                                        <h5 class="text-white mb-1">Transaction #{{ payment.id }}</h5>
+                                        <p class="text-muted mb-0">
+                                            <i class="fas fa-calendar-alt me-2"></i>
+                                            {{ payment.created_at|date:"M d, Y H:i" }}
+                                        </p>
+                                    </div>
+                                    <span class="badge status-badge status-{{ payment.status|lower }}">
+                                        {{ payment.status }}
+                                    </span>
+                                </div>
+
+                                <div class="payment-details">
+                                    <div class="detail-item">
+                                        <span class="text-white">Amount:</span>
+                                        <span class="text-success">₹{{ payment.amount }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="text-white">Payment Method:</span>
+                                        <span class="text-white">{{ payment.payment_method }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="text-white">Session Date:</span>
+                                        <span class="text-white">{{ payment.session.start_time|date:"M d, Y" }}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="text-white">Caregiver:</span>
+                                        <span class="text-white">{{ payment.session.booking.caregiver_id.username }}</span>
+                                    </div>
+                                </div>
+
+                                {% if payment.updated_at %}
+                                <div class="payment-footer">
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>
+                                        Last updated: {{ payment.updated_at|date:"M d, Y H:i" }}
+                                    </small>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-credit-card fa-4x text-muted mb-3"></i>
+                            <h4 class="text-white">No Payment Records Found</h4>
+                            <p class="text-muted">You haven't made any payments yet.</p>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.slide-item.overlay {
+    min-height: 100vh;
+    background-attachment: fixed;
+    background-position: center;
+    background-size: cover;
+    position: relative;
+}
+
+.slide-item.overlay::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.form-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+.text-gradient {
+    background: linear-gradient(45deg, #fff, #36b9cc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 2.8rem;
+    font-weight: 700;
+}
+
+.text-gradient-icon {
+    background: linear-gradient(45deg, #ffd700, #ffa500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.payment-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.payment-card {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1.5rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.payment-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+
+.payment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+}
+
+.status-badge {
+    padding: 0.5em 1em;
+    border-radius: 50px;
+    font-weight: 500;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-pending {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.status-completed {
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.status-failed {
+    background: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+.status-refunded {
+    background: rgba(13, 110, 253, 0.2);
+    color: #0d6efd;
+    border: 1px solid rgba(13, 110, 253, 0.3);
+}
+
+.payment-details {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.payment-footer {
+    text-align: right;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 1rem;
+}
+
+.btn-outline-light {
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %} 
