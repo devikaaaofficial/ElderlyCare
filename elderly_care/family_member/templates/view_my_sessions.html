@@ -1,0 +1,362 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}My Sessions{% endblock %}
+
+{% block extra_head %}
+<!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" 
+      rel="stylesheet" 
+      integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" 
+      crossorigin="anonymous">
+{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 100vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-12">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <div class="title-icon mb-4">
+                                <i class="fas fa-calendar-alt fa-3x text-gradient-icon"></i>
+                            </div>
+                            <h2 class="text-gradient mb-3">My Care Sessions</h2>
+                            <p class="text-white-50">View your care session history</p>
+                        </div>
+
+                        <!-- Date Filter -->
+                        <div class="mb-4">
+                            <form method="get" class="row g-3 align-items-end justify-content-center">
+                                <div class="col-md-4">
+                                    <label class="form-label text-white-50">From Date</label>
+                                    <input type="date" name="start_date" class="form-control bg-dark text-white border-secondary" 
+                                           value="{{ request.GET.start_date }}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label text-white-50">To Date</label>
+                                    <input type="date" name="end_date" class="form-control bg-dark text-white border-secondary" 
+                                           value="{{ request.GET.end_date }}" required>
+                                </div>
+                                <div class="col-md-4 d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary flex-grow-1">
+                                        <i class="fas fa-filter me-2"></i>Apply Filter
+                                    </button>
+                                    <a href="{% url 'view_my_sessions' %}" class="btn btn-outline-danger">
+                                        <i class="fas fa-times me-2"></i>Clear
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+
+                        {% if sessions %}
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Session ID</th>
+                                        <th>Caregiver</th>
+                                        <th>Start Time</th>
+                                        <th>End Time</th>
+                                        <th>Status</th>
+                                        <th>Feedback</th>
+                                        <th>Payment</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for session in sessions %}
+                                    <tr>
+                                        <td>#{{ session.id }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if session.booking.caregiver_id.image %}
+                                                <img src="{{ session.booking.caregiver_id.image.url }}" alt="{{ session.booking.caregiver_id.username }}" 
+                                                     class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                                {% else %}
+                                                <div class="rounded-circle me-2 bg-secondary" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                                    <i class="fas fa-user text-white"></i>
+                                                </div>
+                                                {% endif %}
+                                                <div>
+                                                    <div class="text-white">{{ session.booking.caregiver_id.username }}</div>
+                                                    <small class="text-white-50">{{ session.booking.caregiver_id.place }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ session.start_time|date:"M d, Y H:i" }}</td>
+                                        <td>{{ session.end_time|date:"M d, Y H:i" }}</td>
+                                        <td>
+                                            <span class="badge status-badge bg-{{ session.status|lower }}">
+                                                {{ session.status }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            {% if session.f_status == "Not Feedbacked" and session.status == "Completed" %}
+                                                <a href="{% url 'add_session_feedback' session.id %}" class="btn btn-sm btn-outline-warning">
+                                                    <i class="fas fa-star me-1"></i>Add Feedback
+                                                </a>
+                                            {% elif session.f_status == "Feedbacked" %}
+                                                {% for feedback in feedbacks %}
+                                                    {% if feedback.session_id == session %}
+                                                    <div class="rating" onclick="showFeedbackDetails('{{ feedback.session_id.booking.caregiver_id.username }}', '{{ feedback.rating }}', '{{ feedback.comments }}', '{{ feedback.created_at|date:"M d, Y H:i" }}', '{{ feedback.session_id.start_time|date:"M d, Y" }}', '{{ feedback.session_id.start_time|date:"H:i" }}', '{{ feedback.session_id.end_time|date:"H:i" }}')" style="cursor: pointer;">
+                                                        {% for i in "12345"|make_list %}
+                                                        <i class="fas fa-star {% if forloop.counter <= feedback.rating %}text-warning{% else %}text-muted{% endif %}"></i>
+                                                        {% endfor %}
+                                                    </div>
+                                                    {% endif %}
+                                                {% endfor %}
+                                            {% else %}
+                                                <span class="text-muted">Not Available</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if session.status == "Completed" %}
+                                                {% if session.payments.all %}
+                                                    {% for payment in session.payments.all %}
+                                                        <span class="badge bg-{{ payment.status|lower }}">
+                                                            ₹{{ payment.amount }} - {{ payment.status }}
+                                                        </span>
+                                                    {% endfor %}
+                                                {% else %}
+                                                    <a href="{% url 'process_payment' session.id %}" class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-money-bill-wave me-1"></i>Pay Now
+                                                    </a>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="text-muted">Not Available</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                            <h4 class="text-white">No Sessions Found</h4>
+                            <p class="text-muted">You haven't had any care sessions yet.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.slide-item.overlay {
+    background-attachment: fixed;
+    background-position: center;
+    background-size: cover;
+    position: relative;
+}
+
+.slide-item.overlay::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.form-card {
+    background: linear-gradient(145deg, rgba(0, 0, 0, 0.9), rgba(20, 20, 20, 0.9));
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+.text-gradient {
+    background: linear-gradient(45deg, #fff, #36b9cc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 2.8rem;
+    font-weight: 700;
+}
+
+.text-gradient-icon {
+    background: linear-gradient(45deg, #ffd700, #ffa500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.status-badge {
+    padding: 0.5em 1em;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.bg-scheduled {
+    background-color: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.bg-in-progress {
+    background-color: rgba(13, 110, 253, 0.2);
+    color: #0d6efd;
+    border: 1px solid rgba(13, 110, 253, 0.3);
+}
+
+.bg-completed {
+    background-color: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.bg-cancelled {
+    background-color: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+.bg-pending {
+    background-color: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.rating {
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.rating:hover {
+    transform: scale(1.1);
+}
+
+.modal-content {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+.modal-header {
+    background: linear-gradient(145deg, rgba(0, 0, 0, 0.9), rgba(20, 20, 20, 0.9));
+}
+
+.btn-close-white {
+    filter: brightness(0) invert(1);
+}
+
+.text-warning {
+    color: #ffc107 !important;
+}
+
+.btn-outline-warning {
+    border-color: #ffc107;
+    color: #ffc107;
+}
+
+.btn-outline-warning:hover {
+    background-color: #ffc107;
+    color: #000;
+}
+
+.btn-outline-success {
+    border-color: #28a745;
+    color: #28a745;
+}
+
+.btn-outline-success:hover {
+    background-color: #28a745;
+    color: #fff;
+}
+
+.swal-dark-theme {
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    box-shadow: 0 0 30px rgba(0,0,0,0.5) !important;
+}
+
+.swal2-close {
+    color: #fff !important;
+}
+
+.swal2-close:hover {
+    color: #dc3545 !important;
+}
+
+/* Date Filter Styles */
+.form-control {
+    height: 45px;
+    font-size: 0.9rem;
+}
+
+.form-control:focus {
+    background-color: #212529;
+    border-color: #0d6efd;
+    color: #fff;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.btn {
+    height: 45px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-outline-danger {
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: #fff;
+}
+</style>
+
+<!-- Bootstrap Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" 
+        integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" 
+        crossorigin="anonymous"></script>
+
+<script>
+function showFeedbackDetails(caregiverName, rating, comments, feedbackDate, sessionDate, startTime, endTime) {
+    const stars = '⭐'.repeat(rating);
+    Swal.fire({
+        title: 'Feedback Details',
+        html: `
+            <div class="text-start">
+                <h6 class="mb-3">Caregiver: ${caregiverName}</h6>
+                <div class="mb-2">${stars}</div>
+                <div class="p-3 mb-3" style="background: rgba(255,255,255,0.1); border-radius: 8px;">
+                    <p class="mb-0" style="color: #ddd;">${comments}</p>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <small>Feedback Date:</small>
+                    <small>${feedbackDate}</small>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <small>Session Date:</small>
+                    <small>${sessionDate}</small>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small>Session Time:</small>
+                    <small>${startTime} - ${endTime}</small>
+                </div>
+            </div>
+        `,
+        background: '#2d3436',
+        color: '#fff',
+        showConfirmButton: false,
+        showCloseButton: true,
+        customClass: {
+            popup: 'swal-dark-theme'
+        }
+    });
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,334 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Add Health Report{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('../static/images/slider-2.jpg'); height: 100%; min-height: 120vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <h2 class="text-white">
+                                {% if form.instance.pk %}
+                                    Edit Health Report
+                                {% else %}
+                                    Add Health Report
+                                {% endif %}
+                            </h2>
+                            <p class="text-white-50">Enter your health details below</p>
+                        </div>
+
+                        <form method="post" class="needs-validation" enctype="multipart/form-data" novalidate>
+                            {% csrf_token %}
+                            
+                            {% if messages %}
+                            <div class="messages mb-4">
+                                {% for message in messages %}
+                                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+
+                            <div class="mb-4">
+                                <label for="{{ form.report.id_for_label }}" class="form-label text-white">
+                                    Medical Report
+                                    <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="Upload your medical report in PDF or image format"></i>
+                                </label>
+                                <div class="input-group">
+                                    <input type="file" class="form-control" id="{{ form.report.id_for_label }}" name="{{ form.report.name }}" 
+                                           accept=".pdf,.jpg,.jpeg,.png" required>
+                                    <button class="btn btn-outline-light" type="button" id="clearFile">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text text-white-50">Accepted formats: PDF, JPG, PNG (Max 5MB)</div>
+                                <div class="invalid-feedback text-warning">
+                                    Please upload a valid medical report file.
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="{{ form.height.id_for_label }}" class="form-label text-white">
+                                            Height (cm)
+                                            <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="Enter your height in centimeters"></i>
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="{{ form.height.id_for_label }}" 
+                                                   name="{{ form.height.name }}" min="100" max="250" step="0.1" required
+                                                   placeholder="Enter height in cm">
+                                            <span class="input-group-text">cm</span>
+                                        </div>
+                                        <div class="invalid-feedback text-warning">
+                                            Please provide a valid height between 100-250 cm.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="{{ form.weight.id_for_label }}" class="form-label text-white">
+                                            Weight (kg)
+                                            <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="Enter your weight in kilograms"></i>
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="{{ form.weight.id_for_label }}" 
+                                                   name="{{ form.weight.name }}" min="30" max="200" step="0.1" required
+                                                   placeholder="Enter weight in kg">
+                                            <span class="input-group-text">kg</span>
+                                        </div>
+                                        <div class="invalid-feedback text-warning">
+                                            Please provide a valid weight between 30-200 kg.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="{{ form.bp.id_for_label }}" class="form-label text-white">
+                                            Blood Pressure
+                                            <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="Enter your blood pressure in mmHg (e.g., 120/80)"></i>
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="{{ form.bp.id_for_label }}" 
+                                                   name="{{ form.bp.name }}" pattern="\d{2,3}/\d{2,3}" required
+                                                   placeholder="e.g., 120/80">
+                                            <span class="input-group-text">mmHg</span>
+                                        </div>
+                                        <div class="invalid-feedback text-warning">
+                                            Please provide blood pressure in the format: systolic/diastolic (e.g., 120/80)
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="{{ form.heart_rate.id_for_label }}" class="form-label text-white">
+                                            Heart Rate
+                                            <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="Enter your heart rate in beats per minute"></i>
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="{{ form.heart_rate.id_for_label }}" 
+                                                   name="{{ form.heart_rate.name }}" min="40" max="200" required
+                                                   placeholder="Enter heart rate">
+                                            <span class="input-group-text">bpm</span>
+                                        </div>
+                                        <div class="invalid-feedback text-warning">
+                                            Please provide a valid heart rate between 40-200 bpm.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="{{ form.sugar.id_for_label }}" class="form-label text-white">
+                                            Blood Sugar
+                                            <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="Enter your blood sugar level in mg/dL"></i>
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="{{ form.sugar.id_for_label }}" 
+                                                   name="{{ form.sugar.name }}" min="50" max="500" step="0.1" required
+                                                   placeholder="Enter blood sugar level">
+                                            <span class="input-group-text">mg/dL</span>
+                                        </div>
+                                        <div class="invalid-feedback text-warning">
+                                            Please provide a valid blood sugar level between 50-500 mg/dL.
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-4">
+                                        <label for="{{ form.cholestrol.id_for_label }}" class="form-label text-white">
+                                            Cholesterol
+                                            <i class="fas fa-info-circle" data-bs-toggle="tooltip" title="Enter your cholesterol level in mg/dL"></i>
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="number" class="form-control" id="{{ form.cholestrol.id_for_label }}" 
+                                                   name="{{ form.cholestrol.name }}" min="100" max="400" step="0.1" required
+                                                   placeholder="Enter cholesterol level">
+                                            <span class="input-group-text">mg/dL</span>
+                                        </div>
+                                        <div class="invalid-feedback text-warning">
+                                            Please provide a valid cholesterol level between 100-400 mg/dL.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                                <a href="{% url 'view_report' %}" class="btn btn-outline-light me-md-2">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>
+                                    {% if form.instance.pk %}
+                                        Update Report
+                                    {% else %}
+                                        Save Report
+                                    {% endif %}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slide-item.overlay {
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.85);
+    }
+    .form-card {
+        position: relative;
+        z-index: 1;
+        margin-top: 50px;
+        margin-bottom: 50px;
+        background-color: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .form-control {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        background-color: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.3);
+        color: white;
+        box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.15);
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .input-group-text {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    .btn {
+        border-radius: 8px;
+        padding: 8px 20px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+
+    .btn-primary:hover {
+        background-color: #0b5ed7;
+        border-color: #0a58ca;
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-light:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .invalid-feedback {
+        display: none;
+        color: #ffc107;
+        font-size: 0.875rem;
+    }
+
+    .was-validated .form-control:invalid ~ .invalid-feedback {
+        display: block;
+    }
+
+    .alert {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+    }
+
+    [data-bs-toggle="tooltip"] {
+        cursor: help;
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    @media (max-width: 768px) {
+        .form-card {
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        .card-body {
+            padding: 1.5rem !important;
+        }
+    }
+</style>
+
+<script>
+    // Initialize tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+
+    // Form validation
+    (function () {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms)
+            .forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+    })()
+
+    // Clear file input
+    document.getElementById('clearFile').addEventListener('click', function() {
+        document.getElementById('{{ form.report.id_for_label }}').value = '';
+    });
+
+    // File size validation
+    document.getElementById('{{ form.report.id_for_label }}').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file && file.size > 5 * 1024 * 1024) { // 5MB
+            alert('File size must be less than 5MB');
+            this.value = '';
+        }
+    });
+</script>
+{% endblock %}

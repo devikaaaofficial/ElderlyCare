@@ -1,0 +1,184 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}My Feedbacks{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 100vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <div class="title-icon mb-4">
+                                <i class="fas fa-comments fa-3x text-gradient-icon"></i>
+                            </div>
+                            <h2 class="text-gradient mb-3">My Feedbacks</h2>
+                            <p class="text-white-50">View your feedback history</p>
+                        </div>
+
+                        <!-- Date Filter -->
+                        <div class="mb-4">
+                            <form method="get" class="row g-3 align-items-end justify-content-center">
+                                <div class="col-md-4">
+                                    <label class="form-label text-white-50">From Date</label>
+                                    <input type="date" name="start_date" class="form-control bg-dark text-white border-secondary" 
+                                           value="{{ request.GET.start_date }}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label text-white-50">To Date</label>
+                                    <input type="date" name="end_date" class="form-control bg-dark text-white border-secondary" 
+                                           value="{{ request.GET.end_date }}" required>
+                                </div>
+                                <div class="col-md-4 d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary flex-grow-1">
+                                        <i class="fas fa-filter me-2"></i>Apply Filter
+                                    </button>
+                                    <a href="{% url 'view_my_feedbacks' %}" class="btn btn-outline-danger">
+                                        <i class="fas fa-times me-2"></i>Clear
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+
+                        {% if feedbacks %}
+                        <div class="feedback-list">
+                            {% for feedback in feedbacks %}
+                            <div class="feedback-item mb-4">
+                                <div class="card bg-dark">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <div class="d-flex align-items-center">
+                                                {% if feedback.booking_id.caregiver_id.image %}
+                                                <img src="{{ feedback.booking_id.caregiver_id.image.url }}" 
+                                                     alt="{{ feedback.booking_id.caregiver_id.username }}" 
+                                                     class="rounded-circle me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                                {% else %}
+                                                <div class="rounded-circle me-3 bg-secondary" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                                                    <i class="fas fa-user text-white"></i>
+                                                </div>
+                                                {% endif %}
+                                                <div>
+                                                    <h5 class="text-white mb-0">{{ feedback.booking_id.caregiver_id.username }}</h5>
+                                                    <small class="text-white-50">Booking #{{ feedback.booking_id.id }}</small>
+                                                </div>
+                                            </div>
+                                            <div class="text-end">
+                                                <div class="rating mb-1">
+                                                    {% for i in "12345"|make_list %}
+                                                    {% if forloop.counter <= feedback.rating %}
+                                                    <i class="fas fa-star text-warning"></i>
+                                                    {% else %}
+                                                    <i class="far fa-star text-warning"></i>
+                                                    {% endif %}
+                                                    {% endfor %}
+                                                </div>
+                                                <small class="text-white-50">{{ feedback.created_at|date:"M d, Y" }}</small>
+                                            </div>
+                                        </div>
+                                        <p class="text-white-50 mb-0">{{ feedback.comments }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-comment-slash fa-4x text-muted mb-3"></i>
+                            <h4 class="text-white">No Feedbacks Found</h4>
+                            <p class="text-muted">You haven't provided any feedback yet.</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.slide-item.overlay {
+    background-attachment: fixed;
+    background-position: center;
+    background-size: cover;
+    position: relative;
+}
+
+.slide-item.overlay::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.form-card {
+    background: linear-gradient(145deg, rgba(0, 0, 0, 0.9), rgba(20, 20, 20, 0.9));
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+.text-gradient {
+    background: linear-gradient(45deg, #fff, #36b9cc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 2.8rem;
+    font-weight: 700;
+}
+
+.text-gradient-icon {
+    background: linear-gradient(45deg, #ffd700, #ffa500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.feedback-item .card {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.feedback-item .card:hover {
+    transform: translateY(-5px);
+}
+
+.rating .fa-star {
+    font-size: 0.9rem;
+}
+
+/* Date Filter Styles */
+.form-control {
+    height: 45px;
+    font-size: 0.9rem;
+}
+
+.form-control:focus {
+    background-color: #212529;
+    border-color: #0d6efd;
+    color: #fff;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.btn {
+    height: 45px;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-outline-danger {
+    border-color: #dc3545;
+    color: #dc3545;
+}
+
+.btn-outline-danger:hover {
+    background-color: #dc3545;
+    color: #fff;
+}
+</style>
+{% endblock %}

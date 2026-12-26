@@ -1,0 +1,255 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Health Reports{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('../static/images/slider-2.jpg'); height: 100%; min-height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow emergency-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <h2 class="text-white">Health Reports</h2>
+                            <p class="text-white-50">Track your health progress</p>
+                        </div>
+
+                        <div class="d-flex justify-content-end mb-4">
+                            <a href="{% url 'add_report' %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add New Report
+                            </a>
+                        </div>
+
+                        <div class="services-container">
+                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                                {% for report in reports %}
+                                <div class="col">
+                                    <div class="card h-100 service-card">
+                                        <div class="card-header bg-transparent border-0">
+                                            <h5 class="card-title text-white mb-0">Report - {{ report.created_at|date:"M d, Y" }}</h5>
+                                        </div>
+                                        <div class="card-body text-white">
+                                            <div class="service-details">
+                                                <div class="health-status mb-3 p-2 rounded 
+                                                    {% if report.health_status == 'Healthy weight' %}bg-success{% endif %}
+                                                    {% if report.health_status == 'Underweight' %}bg-warning{% endif %}
+                                                    {% if 'obesity' in report.health_status|lower %}bg-danger{% endif %}
+                                                    {% if report.health_status == 'Overweight' %}bg-warning{% endif %}">
+                                                    <strong>BMI Status:</strong> {{ report.health_status }}
+                                                    <div class="small">BMI: {{ report.bmi }}</div>
+                                                </div>
+                                                
+                                                <p class="mb-2">
+                                                    <i class="fas fa-weight text-info me-2"></i>
+                                                    <strong>Weight:</strong> {{ report.weight }} kg
+                                                </p>
+                                                <p class="mb-2">
+                                                    <i class="fas fa-ruler-vertical text-info me-2"></i>
+                                                    <strong>Height:</strong> {{ report.height }} cm
+                                                </p>
+                                                <p class="mb-2">
+                                                    <i class="fas fa-heartbeat text-danger me-2"></i>
+                                                    <strong>Blood Pressure:</strong> {{ report.bp }}
+                                                </p>
+                                                <p class="mb-2">
+                                                    <i class="fas fa-heart text-danger me-2"></i>
+                                                    <strong>Heart Rate:</strong> {{ report.heart_rate }}
+                                                </p>
+                                                <p class="mb-2">
+                                                    <i class="fas fa-tint text-primary me-2"></i>
+                                                    <strong>Blood Sugar:</strong> {{ report.sugar }}
+                                                </p>
+                                                <p class="mb-2">
+                                                    <i class="fas fa-prescription text-warning me-2"></i>
+                                                    <strong>Cholesterol:</strong> {{ report.cholestrol }}
+                                                </p>
+                                                {% if report.report %}
+                                                <p class="mb-2">
+                                                    <i class="fas fa-file-medical text-success me-2"></i>
+                                                    <a href="{{ report.report.url }}" class="text-decoration-none text-white" target="_blank">
+                                                        View Medical Report
+                                                    </a>
+                                                </p>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="card-footer bg-transparent border-0">
+                                            <div class="d-flex justify-content-between">
+                                                <a href="{% url 'edit_report' report.id %}" class="btn btn-outline-light btn-sm">
+                                                    <i class="fas fa-edit"></i> Edit
+                                                </a>
+                                                <button type="button" class="btn btn-danger btn-sm" 
+                                                        onclick="confirmDelete({{ report.id }}, '{{ report.created_at|date:'M d, Y'|escapejs }}')">
+                                                    <i class="fas fa-trash"></i> Delete
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="col-12">
+                                    <div class="alert alert-info text-center">
+                                        <i class="fas fa-info-circle me-2"></i>No health reports found.
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+      .slide-item.overlay {
+        min-height: 100vh;
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    .emergency-card {
+        position: relative;
+        margin-top: 50px;
+        margin-bottom: 50px;
+        background-color: transparent;
+        border: none;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .card-body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .services-container {
+        flex: 1;
+        overflow-y: auto;
+        margin: 0 -1rem;
+        padding: 0 1rem;
+    }
+
+    .services-container::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .services-container::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+    }
+
+    .services-container::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+    }
+
+    .services-container::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    .service-card {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(5px);
+        transition: transform 0.2s;
+    }
+
+    .service-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .service-details {
+        font-size: 0.9rem;
+    }
+
+    .service-details i {
+        width: 20px;
+        text-align: center;
+    }
+
+    .health-status {
+        background-color: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .health-status.bg-success {
+        background-color: rgba(25, 135, 84, 0.3) !important;
+    }
+
+    .health-status.bg-warning {
+        background-color: rgba(255, 193, 7, 0.3) !important;
+    }
+
+    .health-status.bg-danger {
+        background-color: rgba(220, 53, 69, 0.3) !important;
+    }
+
+    .btn-danger {
+        background-color: #e74a3b;
+        border-color: #e74a3b;
+    }
+
+    .btn-danger:hover {
+        background-color: #c82333;
+        border-color: #bd2130;
+    }
+
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 1.5rem !important;
+        }
+    }
+</style>
+
+<script>
+    function confirmDelete(reportId, reportDate) {
+        Swal.fire({
+            title: 'Are you absolutely sure?',
+            html: `You are about to delete the health report from "${reportDate}".<br>This action cannot be undone!`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'No, cancel',
+            reverseButtons: true,
+            focusCancel: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/delete_report/${reportId}/`;
+                
+                const csrf = document.createElement('input');
+                csrf.type = 'hidden';
+                csrf.name = 'csrfmiddlewaretoken';
+                csrf.value = '{{ csrf_token }}';
+                
+                form.appendChild(csrf);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    }
+</script>
+
+<!-- Add SweetAlert2 CDN -->
+<link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+{% endblock %}

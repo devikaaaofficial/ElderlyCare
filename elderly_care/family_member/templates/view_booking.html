@@ -1,0 +1,345 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 100vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <h2 class="text-white">My Bookings</h2>
+                            <p class="text-white-50">View your booking history</p>
+                        </div>
+
+                        <!-- Filter Section -->
+                        <div class="filter-section mb-4">
+                            <form method="get" class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label text-white">Status</label>
+                                    <select name="status" class="form-select bg-dark text-white">
+                                        <option value="">All Status</option>
+                                        <option value="Pending" {% if request.GET.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="Accepted" {% if request.GET.status == 'Accepted' %}selected{% endif %}>Accepted</option>
+                                        <option value="Rejected" {% if request.GET.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                        <option value="Booked" {% if request.GET.status == 'Booked' %}selected{% endif %}>Booked</option>
+                                        <option value="Completed" {% if request.GET.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label text-white">Start Date</label>
+                                    <input type="date" name="start_date" class="form-control bg-dark text-white" 
+                                           value="{{ request.GET.start_date }}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label text-white">End Date</label>
+                                    <input type="date" name="end_date" class="form-control bg-dark text-white"
+                                           value="{{ request.GET.end_date }}">
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end gap-2">
+                                    <button type="submit" class="btn btn-outline-glow flex-grow-1">
+                                        <i class="fas fa-filter me-2"></i>Filter
+                                    </button>
+                                    <a href="{% url 'view_all_booking' %}" class="btn btn-outline-danger flex-grow-1">
+                                        <i class="fas fa-times me-2"></i>Clear
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Caregiver</th>
+                                        <th>Status</th>
+                                        <th>Booking Date</th>
+                                        <th>Response Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking in bookings %}
+                                    <tr class="booking-row">
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if booking.caregiver_id.image %}
+                                                <img src="{{ booking.caregiver_id.image.url }}" alt="{{ booking.caregiver_id.username }}" 
+                                                     class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                                                {% else %}
+                                                <div class="rounded-circle me-2 bg-secondary" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                                                    <i class="fas fa-user text-white"></i>
+                                                </div>
+                                                {% endif %}
+                                                <div>
+                                                    <div class="text-white">{{ booking.caregiver_id.username }}</div>
+                                                    <small class="text-white-50">{{ booking.caregiver_id.place }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge {% if booking.a_status == 'Pending' %}bg-warning{% elif booking.a_status == 'Approved' %}bg-success{% else %}bg-danger{% endif %}">
+                                                {{ booking.a_status }}
+                                            </span>
+                                        </td>
+                                        <td class="text-white-50">{{ booking.created_at|date:"M d, Y" }}</td>
+                                        <td class="text-white-50">
+                                            {% if booking.responsed_at %}
+                                                {{ booking.responsed_at|date:"M d, Y" }}
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if booking.a_status == 'Accepted' %}
+                                                    <div class="d-flex gap-2">
+                                                        <a href="{% url 'user_booking_details' booking.id %}" class="btn btn-sm btn-primary">
+                                                            <i class="fas fa-eye me-1"></i>View Details
+                                                        </a>
+                                                    </div>
+                                            {% elif booking.a_status == 'Booked' %}
+                                                <div class="d-flex gap-2">
+                                                    <a href="{% url 'user_booking_details' booking.id %}" class="btn btn-sm btn-primary">
+                                                        <i class="fas fa-eye me-1"></i>View Details
+                                                    </a>
+                                                    <button type="button" class="btn btn-sm btn-danger" 
+                                                            onclick="confirmCancel({{ booking.id }}, '{{ booking.caregiver_id.username|escapejs }}')">
+                                                        <i class="fas fa-times me-1"></i>Cancel
+                                                    </button>
+                                                </div>
+                                            {% else %}
+                                                <a href="{% url 'user_booking_details' booking.id %}" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-eye me-1"></i>View Details
+                                                </a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="6" class="text-center text-white-50">No bookings found</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+      .slide-item.overlay {
+        min-height: 100vh;
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+    }
+    .form-card {
+        background-color: rgba(0, 0, 0, 0.7);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .table {
+        background-color: rgba(0, 0, 0, 0.4);
+        border-radius: 10px;
+        overflow: hidden;
+        margin-bottom: 0;
+    }
+
+    .table th {
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        font-weight: 600;
+        padding: 1rem;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+    }
+
+    .table td {
+        vertical-align: middle;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 1rem;
+    }
+
+    .booking-row {
+        transition: all 0.3s ease;
+    }
+
+    .booking-row:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        transform: translateY(-2px);
+    }
+
+    .badge {
+        padding: 0.5em 0.8em;
+        font-weight: 500;
+        border-radius: 20px;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    .btn-sm:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-primary {
+        background-color: #4e73df;
+        border-color: #4e73df;
+    }
+
+    .btn-info {
+        background-color: #36b9cc;
+        border-color: #36b9cc;
+    }
+
+    .section-title h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        background: linear-gradient(45deg, #fff, #36b9cc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .section-title p {
+        font-size: 1.1rem;
+        opacity: 0.8;
+    }
+
+    .alert {
+        border-radius: 10px;
+        border: none;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-danger {
+        background-color: #e74a3b;
+        border-color: #e74a3b;
+    }
+
+    .btn-danger:hover {
+        background-color: #d62c1a;
+        border-color: #d62c1a;
+    }
+
+    .gap-2 {
+        gap: 0.5rem;
+    }
+
+    .d-flex {
+        display: flex;
+    }
+
+    .filter-section {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1.5rem;
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-bottom: 2rem;
+    }
+
+    .form-select, .form-control {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .form-select:focus, .form-control:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: #36b9cc;
+        color: white;
+        box-shadow: 0 0 0 0.25rem rgba(54, 185, 204, 0.25);
+    }
+
+    .btn-outline-glow {
+        background: linear-gradient(45deg, #ffd700, #ffa500);
+        color: #000;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-outline-danger {
+        background: linear-gradient(45deg, #dc3545, #c82333);
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-danger:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        background: linear-gradient(45deg, #c82333, #bd2130);
+    }
+
+    .flex-grow-1 {
+        flex-grow: 1;
+    }
+</style>
+
+<script>
+    function confirmCancel(bookingId, caregiverName) {
+        Swal.fire({
+            title: 'Are you sure?',
+            html: `You are about to cancel your booking with <strong>${caregiverName}</strong>.<br>This action cannot be undone!`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e74a3b',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, cancel it!',
+            cancelButtonText: 'No, keep it',
+            reverseButtons: true,
+            focusCancel: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = `/cancel_booking/${bookingId}/`;
+            }
+        });
+    }
+</script>
+
+<!-- Add SweetAlert2 CDN -->
+<link href="https://cdn.jsdelivr.net/npm/@sweetalert2/theme-dark@4/dark.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+{% endblock %}

@@ -1,0 +1,304 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Book Caregiver{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 150vh;">
+    <div class="container py-5" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="booking-card">
+                    <div class="booking-header">
+                        <div class="icon-circle">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <h2 class="text-white">Book Caregiver</h2>
+                        <p class="text-white-50 lead">Review and confirm your booking request</p>
+                    </div>
+
+                    {% if error %}
+                    <div class="alert custom-alert alert-danger alert-dismissible fade show" role="alert">
+                        <div class="alert-content">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            {{ error }}
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="booking-content">
+                        <div class="caregiver-preview">
+                            <div class="preview-header">
+                                <div class="profile-image">
+                                    {% if caregiver.image %}
+                                    <img src="{{ caregiver.image.url }}" alt="{{ caregiver.username }}" class="profile-img">
+                                    {% else %}
+                                    <img src="{% static 'images/about.png' %}" alt="Default Profile" class="profile-img">
+                                    {% endif %}
+                                </div>
+                                <div class="caregiver-info">
+                                    <h4 class="text-white mb-1">{{ caregiver.username }}</h4>
+                                    <p class="text-white-50">
+                                        <i class="fas fa-map-marker-alt me-2"></i>{{ caregiver.place }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="booking-details">
+                            <div class="detail-item">
+                                <i class="fas fa-info-circle"></i>
+                                <div class="detail-content">
+                                    <h5 class="text-white">Booking Information</h5>
+                                    <p class="text-white-50">Your request will be sent to the caregiver for approval.</p>
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i>
+                                <div class="detail-content">
+                                    <h5 class="text-white">Response Time</h5>
+                                    <p class="text-white-50">Usually within 24 hours</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <form method="post" class="mt-4">
+                            {% csrf_token %}
+                            <div class="action-buttons">
+                                <a href="{% url 'user_view_cg' %}" class="btn btn-outline">
+                                    <i class="fas fa-times"></i>
+                                    <span>Cancel</span>
+                                </a>
+                                <button type="submit" class="btn btn-confirm">
+                                    <i class="fas fa-check"></i>
+                                    <span>Confirm Booking</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slide-item.overlay {
+        min-height: 100vh;
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    .container {
+        position: relative;
+        z-index: 1;
+    }
+
+    .booking-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .booking-header {
+        text-align: center;
+        padding: 40px;
+        background: rgba(0, 0, 0, 0.2);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .icon-circle {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(45deg, #0d6efd, #0099ff);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+    }
+
+    .icon-circle i {
+        font-size: 32px;
+        color: white;
+    }
+
+    .booking-content {
+        padding: 40px;
+    }
+
+    .caregiver-preview {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+
+    .preview-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .profile-image {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        padding: 3px;
+        background: linear-gradient(45deg, #0d6efd, #0099ff);
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+        flex-shrink: 0;
+    }
+
+    .profile-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .caregiver-info {
+        flex: 1;
+    }
+
+    .booking-details {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 15px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .detail-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .detail-item i {
+        font-size: 24px;
+        color: #0d6efd;
+        margin-top: 3px;
+    }
+
+    .detail-content {
+        flex: 1;
+    }
+
+    .detail-content h5 {
+        margin-bottom: 5px;
+        font-size: 1.1rem;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .btn {
+        flex: 1;
+        padding: 12px 24px;
+        border-radius: 30px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+    }
+
+    .btn i {
+        font-size: 16px;
+    }
+
+    .btn-outline {
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        background: transparent;
+    }
+
+    .btn-outline:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.3);
+        transform: translateY(-2px);
+        color: white;
+    }
+
+    .btn-confirm {
+        background: linear-gradient(45deg, #0d6efd, #0099ff);
+        border: none;
+        color: white;
+    }
+
+    .btn-confirm:hover {
+        background: linear-gradient(45deg, #0b5ed7, #0077cc);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+        color: white;
+    }
+
+    .custom-alert {
+        background: rgba(220, 53, 69, 0.1);
+        border: 1px solid rgba(220, 53, 69, 0.2);
+        color: white;
+        backdrop-filter: blur(10px);
+    }
+
+    .alert-content {
+        display: flex;
+        align-items: center;
+    }
+
+    @media (max-width: 768px) {
+        .booking-header,
+        .booking-content {
+            padding: 20px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .preview-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .caregiver-info {
+            text-align: center;
+        }
+
+        .profile-image {
+            margin: 0 auto 15px;
+        }
+    }
+</style>
+{% endblock %}

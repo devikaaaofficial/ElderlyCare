@@ -1,0 +1,382 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}{{ cg.username }}'s Profile{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 150vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-image">
+                            {% if cg.image %}
+                            <img src="{{ cg.image.url }}" alt="{{ cg.username }}" class="profile-img">
+                            {% else %}
+                            <img src="{% static 'images/about.png' %}" alt="Default Profile" class="profile-img">
+                            {% endif %}
+                        </div>
+                        <div class="profile-info">
+                            <h2 class="text-white">{{ cg.username }}</h2>
+                            <p class="text-white-50">
+                                <i class="fas fa-map-marker-alt"></i>
+                                {{ cg.place }}
+                            </p>
+                            <div class="availability-badge">
+                                <span class="badge {% if cg.is_available %}bg-success{% else %}bg-danger{% endif %}">
+                                    <i class="fas {% if cg.is_available %}fa-check-circle{% else %}fa-times-circle{% endif %}"></i>
+                                    {% if cg.is_available %}Available{% else %}Not Available{% endif %}
+                                </span>
+                                {% if cg.availability %}
+                                <span class="badge bg-info">
+                                    <i class="fas fa-clock"></i>
+                                    {{ cg.availability|title }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-content">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="info-section">
+                                    <h4 class="section-title">Contact Information</h4>
+                                    <div class="info-item">
+                                        <i class="fas fa-envelope"></i>
+                                        <span>{{ cg.email }}</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <i class="fas fa-phone"></i>
+                                        <span>{{ cg.phone }}</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span>{{ cg.address }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="info-section">
+                                    <h4 class="section-title">Professional Details</h4>
+                                    <div class="info-item">
+                                        <i class="fas fa-briefcase"></i>
+                                        <span>Experience: {{ cg.experience }}</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <i class="fas fa-star"></i>
+                                        <span>Skills: {{ cg.skills }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="info-section">
+                                    <h4 class="section-title">About</h4>
+                                    <div class="info-item">
+                                        <i class="fas fa-user"></i>
+                                        <span>Gender: {{ cg.get_gender_display }}</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <i class="fas fa-birthday-cake"></i>
+                                        <span>Date of Birth: {{ cg.date_of_birth }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="info-section">
+                                    <h4 class="section-title">Certification</h4>
+                                    {% if cg.certification %}
+                                    <div class="info-item">
+                                        <i class="fas fa-file-certificate"></i>
+                                        <a href="{{ cg.certification.url }}" target="_blank" class="text-white">
+                                            View Certification
+                                        </a>
+                                    </div>
+                                    {% else %}
+                                    <div class="info-item">
+                                        <i class="fas fa-exclamation-circle"></i>
+                                        <span>No certification uploaded</span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-footer">
+                        {% if cg.a_status == "Booked" %}
+                        <div class="booking-status pending">
+                            <i class="fas fa-clock"></i>
+                            <span>Booking Request Pending</span>
+                        </div>
+                        <a href="{% url 'view_booking' cg.id %}" class="btn btn-secondary">
+                            <i class="fas fa-eye"></i>
+                            View Booking
+                        </a>
+                        {% elif cg.a_status == "Accepted" %}
+                        <div class="booking-status approved">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Booking Approved</span>
+                        </div>
+                        <a href="{% url 'view_booking' cg.id %}" class="btn btn-success">
+                            <i class="fas fa-eye"></i>
+                            View Booking
+                        </a>
+                        {% elif cg.a_status == "Rejected" %}
+                        <div class="booking-status rejected">
+                            <i class="fas fa-times-circle"></i>
+                            <span>Booking Rejected</span>
+                        </div>
+                        <a href="{% url 'book_cg' cg.id request.user.id %}" class="btn btn-book">
+                            <i class="fas fa-calendar-check"></i>
+                            Book Again
+                        </a>
+                        {% else %}
+                            {% if cg.is_available %}
+                            <a href="{% url 'book_cg' cg.id request.user.id %}" class="btn btn-book">
+                                <i class="fas fa-calendar-check"></i>
+                                Book Now
+                            </a>
+                            {% else %}
+                            <div class="booking-status not-available">
+                                <i class="fas fa-times-circle"></i>
+                                <span>Not Available Now</span>
+                            </div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+       .slide-item.overlay {
+        min-height: 100vh;
+        background-attachment: fixed;
+        background-position: center;
+        background-size: cover;
+        position: relative;
+    }
+
+    .slide-item.overlay::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.7);
+    }
+
+    .profile-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .profile-header {
+        padding: 40px;
+        background: rgba(0, 0, 0, 0.2);
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-image {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        padding: 3px;
+        background: linear-gradient(45deg, #0d6efd, #0099ff);
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+        flex-shrink: 0;
+    }
+
+    .profile-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .profile-info {
+        flex: 1;
+    }
+
+    .profile-info h2 {
+        margin-bottom: 10px;
+        font-size: 2rem;
+    }
+
+    .availability-badge {
+        margin-top: 15px;
+        display: flex;
+        gap: 10px;
+    }
+
+    .profile-content {
+        padding: 40px;
+    }
+
+    .info-section {
+        margin-bottom: 30px;
+    }
+
+    .section-title {
+        color: white;
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+        position: relative;
+        padding-bottom: 10px;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background: linear-gradient(45deg, #0d6efd, #0099ff);
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 15px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .info-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .info-item i {
+        width: 20px;
+        margin-right: 10px;
+        color: #0d6efd;
+    }
+
+    .profile-footer {
+        padding: 30px;
+        background: rgba(0, 0, 0, 0.2);
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        text-align: center;
+    }
+
+    .btn-book {
+        background: linear-gradient(45deg, #0d6efd, #0099ff);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 25px;
+        transition: all 0.3s ease;
+        width: 100%;
+        max-width: 300px;
+        font-weight: 500;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 0 auto;
+    }
+
+    .btn-book:hover {
+        background: linear-gradient(45deg, #0b5ed7, #0077cc);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+        color: white;
+    }
+
+    .booking-status {
+        margin-bottom: 15px;
+        padding: 12px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 1rem;
+        max-width: 300px;
+        margin: 0 auto 15px;
+    }
+
+    .booking-status.pending {
+        background: rgba(255, 193, 7, 0.1);
+        color: #ffc107;
+    }
+
+    .booking-status.approved {
+        background: rgba(40, 167, 69, 0.1);
+        color: #28a745;
+    }
+
+    .booking-status.rejected {
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+
+    .booking-status.not-available {
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+    }
+
+    .badge {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border-radius: 20px;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .badge.bg-success {
+        background: rgba(40, 167, 69, 0.2) !important;
+        color: #28a745;
+    }
+
+    .badge.bg-danger {
+        background: rgba(220, 53, 69, 0.2) !important;
+        color: #dc3545;
+    }
+
+    .badge.bg-info {
+        background: rgba(23, 162, 184, 0.2) !important;
+        color: #17a2b8;
+    }
+
+    @media (max-width: 768px) {
+        .profile-header {
+            flex-direction: column;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .profile-image {
+            width: 120px;
+            height: 120px;
+            margin-bottom: 20px;
+        }
+
+        .profile-content {
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 1.3rem;
+        }
+    }
+</style>
+{% endblock %}

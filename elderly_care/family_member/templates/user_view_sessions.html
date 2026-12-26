@@ -1,0 +1,476 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}View Sessions{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 150vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-5">
+                            <div class="title-icon mb-4">
+                                <i class="fas fa-calendar-alt fa-3x text-gradient-icon"></i>
+                            </div>
+                            <h2 class="text-gradient mb-3">Your Care Sessions</h2>
+                            <p class="text-white-50">Manage and track your scheduled care sessions</p>
+                        </div>
+
+                        {% if session %}
+                        <div class="row g-4">
+                            <div class="col-md-6 col-lg-4">
+                                <div class="session-card">
+                                    <div class="session-header">
+                                        <div class="caregiver-info">
+                                            <div class="avatar">
+                                                <i class="fas fa-user-circle fa-2x text-primary"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0 text-white">{{ session.booking.caregiver_id.username }}</h6>
+                                                <small class="text-muted">{{ session.booking.caregiver_id.email }}</small>
+                                            </div>
+                                        </div>
+                                        <span class="badge status-badge status-{{ session.status|lower }}">
+                                            {{ session.status }}
+                                        </span>
+                                    </div>
+
+                                    <div class="session-details">
+                                        <div class="detail-item">
+                                            <i class="fas fa-calendar-alt"></i>
+                                            <span>{{ session.start_time|date:"M d, Y" }} - {{ session.start_time|time:"g:i A" }}</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i class="fas  fa-calendar-alt"></i>
+                                            <span>{{ session.end_time|date:"M d, Y" }} - {{ session.end_time|time:"g:i A" }}</span>
+                                        </div>
+                                        <div class="detail-item">
+                                            <i class="fas fa-hourglass-half"></i>
+                                            <span>{% with duration=session.end_time|timeuntil:session.start_time %}{{ duration }}{% endwith %}</span>
+                                        </div>
+                                    </div>
+
+                                    {% if session.notes %}
+                                    <div class="session-notes">
+                                        <h6><i class="fas fa-sticky-note"></i> Notes</h6>
+                                        <p>{{ session.notes }}</p>
+                                    </div>
+                                    {% endif %}
+
+                                    <div class="session-actions">
+                                        {% if session.status == 'Scheduled' %}
+                                        <a href="{% url 'cancel_session' session.id %}" 
+                                           class="btn btn-sm btn-outline-danger"
+                                           onclick="return confirm('Are you sure you want to cancel this session?')">
+                                            <i class="fas fa-times"></i> Cancel
+                                        </a>
+                                        {% elif session.status == 'In Progress' %}
+                                        <a href="{% url 'process_payment' session.id %}" class="btn btn-sm btn-outline-success">
+                                            <i class="fas fa-credit-card"></i> Pay Now
+                                        </a>
+                                        {% endif %}
+                                        
+                                        {% if session.status == 'Completed' and session.f_status == 'Not Feedbacked' %}
+                                        <a href="{% url 'add_session_feedback' session.id %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-star"></i> Add Feedback
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                                            <i class="fas fa-credit-card"></i> View Payment
+                                        </button>
+                                        {% elif session.status == 'Completed' and session.f_status == 'Feedbacked' %}
+                                        <a href="{% url 'view_session_feedback' session.id %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-star"></i> View Feedback
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#paymentModal">
+                                            <i class="fas fa-credit-card"></i> View Payment
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                            <h4 class="text-white">No Sessions Found</h4>
+                            <p class="text-muted">You haven't scheduled any care sessions yet.</p>
+                            <a href="{% url 'view_all_booking' %}" class="btn btn-outline-glow me-md-2 mt-3">
+                                <i class="fas fa-arrow-left me-2"></i>Back
+                            </a>
+                            <a href="{% url 'view_all_booking' %}" class="btn btn-primary mt-3">
+                                <i class="fas fa-plus me-2"></i>Schedule another Session
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment History Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1" aria-labelledby="paymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content payment-modal">
+            <div class="modal-header">
+                <h5 class="modal-title text-gradient" id="paymentModalLabel">
+                    <i class="fas fa-credit-card me-2"></i>Payment History
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-summary mb-4">
+                    <div class="row">
+                        <div class="col-6">
+                            <p class="text-muted mb-1">Session Date</p>
+                            <p class="text-white">{{ session.start_time|date:"M d, Y" }}</p>
+                        </div>
+                        <div class="col-6 text-end">
+                            <p class="text-muted mb-1">Total Amount</p>
+                            <h3 class="text-success mb-0">₹{{ session.payment.amount }}</h3>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="payment-details">
+                    <div class="payment-item">
+                        <div class="payment-header">
+                            <div class="payment-method">
+                                <i class="fas fa-credit-card me-2"></i>
+                                <span>{{ session.payment.payment_method }}</span>
+                            </div>
+                            <span class="badge status-badge status-completed">Completed</span>
+                        </div>
+                        <div class="payment-info">
+                            <div class="info-item">
+                                <span class="text-muted">Transaction ID:</span>
+                                <span class="text-white">{{ session.payment.id }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="text-muted">Payment Date:</span>
+                                <span class="text-white">{{ session.payment.updated_at|date:"M d, Y H:i" }}</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="text-muted">Status:</span>
+                                <span class="text-success">{{ session.payment.status }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.slide-item.overlay {
+    min-height: 100vh;
+    background-attachment: fixed;
+    background-position: center;
+    background-size: cover;
+    position: relative;
+}
+
+.slide-item.overlay::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.form-card {
+    background: linear-gradient(145deg, rgba(0, 0, 0, 0.9), rgba(20, 20, 20, 0.9));
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+.text-gradient {
+    background: linear-gradient(45deg, #fff, #36b9cc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 2.8rem;
+    font-weight: 700;
+}
+
+.text-gradient-icon {
+    background: linear-gradient(45deg, #ffd700, #ffa500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.session-card {
+    background: linear-gradient(145deg, rgba(30, 30, 30, 0.9), rgba(10, 10, 10, 0.9));
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 1.5rem;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.session-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+
+.session-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+}
+
+.caregiver-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.status-badge {
+    padding: 0.5em 1em;
+    border-radius: 50px;
+    font-weight: 500;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-scheduled {
+    background: rgba(54, 185, 204, 0.2);
+    color: #36b9cc;
+    border: 1px solid rgba(54, 185, 204, 0.3);
+}
+
+.status-in {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+    height: 30px;
+    width: 130px;
+    font-size: 12px;
+    border: 1px solid rgba(255, 193, 7, 0.3);
+}
+
+.status-completed {
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+    border: 1px solid rgba(40, 167, 69, 0.3);
+}
+
+.status-cancelled {
+    background: rgba(220, 53, 69, 0.2);
+    color: #dc3545;
+    border: 1px solid rgba(220, 53, 69, 0.3);
+}
+
+.session-details {
+    margin-bottom: 1.5rem;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.detail-item i {
+    color: #36b9cc;
+    width: 20px;
+    text-align: center;
+}
+
+.session-notes {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 1.5rem;
+    flex-grow: 1;
+}
+
+.session-notes h6 {
+    color: #36b9cc;
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.session-notes p {
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.session-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+}
+
+.btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.btn-outline-danger:hover {
+    background: rgba(220, 53, 69, 0.1);
+}
+
+.btn-outline-primary:hover {
+    background: rgba(13, 110, 253, 0.1);
+}
+
+.btn-outline-success:hover {
+    background: rgba(40, 167, 69, 0.1);
+}
+
+.btn-glow {
+    background: linear-gradient(45deg, #4e73df, #36b9cc);
+    border: none;
+    color: white;
+    box-shadow: 0 5px 15px rgba(54, 185, 204, 0.3);
+}
+
+.btn-glow:hover {
+    color: white;
+    box-shadow: 0 8px 20px rgba(54, 185, 204, 0.4);
+}
+
+.btn-outline-glow {
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.btn-outline-glow:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border-color: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 5px 15px rgba(255, 255, 255, 0.1);
+}
+
+/* Payment Modal Styles */
+.payment-modal {
+    background: linear-gradient(145deg, rgba(0, 0, 0, 0.95), rgba(20, 20, 20, 0.95));
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+}
+
+.payment-modal .modal-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.payment-modal .modal-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.payment-summary {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.payment-item {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 1rem;
+}
+
+.payment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.payment-method {
+    display: flex;
+    align-items: center;
+    color: #36b9cc;
+}
+
+.payment-info {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.btn-close-white {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.modal-dialog-scrollable .modal-body {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+/* Custom Scrollbar */
+.modal-dialog-scrollable .modal-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modal-dialog-scrollable .modal-body::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.modal-dialog-scrollable .modal-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+.modal-dialog-scrollable .modal-body::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+</style>
+
+<script>
+// Remove the processPayment function since we're using a dedicated payment page now
+</script>
+{% endblock %}

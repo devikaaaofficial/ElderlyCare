@@ -1,0 +1,143 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}View Feedback{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 100vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card shadow form-card bg-dark">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-4">
+                            <h2 class="text-white">Feedbacks</h2>
+                            <p class="text-white-50">View feedback for this session</p>
+                        </div>
+
+
+                        <div class="feedback-container">
+                            {% for fb in feedback %}
+                            <div class="feedback-card">
+                                <div class="feedback-header">
+                                    <div class="rating">
+                                        {% for i in "12345" %}
+                                        <i class="fas fa-star {% if forloop.counter <= fb.rating %}text-warning{% else %}text-secondary{% endif %}"></i>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="date text-white-50">
+                                        <i class="fas fa-calendar-alt me-2"></i>{{ fb.created_at|date:"M d, Y" }}
+                                    </div>
+                                </div>
+                                <div class="feedback-body">
+                                    <p class="text-white">{{ fb.comments }}</p>
+                                </div>
+                                <div class="feedback-footer">
+                                    <div class="user-info">
+                                        <i class="fas fa-user me-2"></i>
+                                        <span class="text-white-50">{{ fb.user_id.username }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="alert alert-info">
+                                No feedback available for this booking.
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="text-center mt-4">
+                            {% if request.session.ut == 1 %}
+                            <a href="{% url 'view_sessions' session_id=session.id %}" class="btn btn-outline-light">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Sessions
+                            </a>
+                            {% else %}
+                            <a href="{% url 'view_user_sessions' booking_id=session.booking.id %}" class="btn btn-outline-light">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Bookings
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .slide-item.overlay {
+    min-height: 100vh;
+    background-attachment: fixed;
+    background-position: center;
+    background-size: cover;
+    position: relative;
+}
+
+.slide-item.overlay::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+}
+    .feedback-container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        background-color: transparent;
+    }
+
+    .feedback-card {
+        background-color: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 20px;
+        transition: transform 0.3s ease;
+    }
+
+    .feedback-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .feedback-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .rating {
+        font-size: 18px;
+    }
+
+    .feedback-body {
+        margin: 15px 0;
+        padding: 15px;
+        background-color: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        border-left: 3px solid #0d6efd;
+    }
+
+    .feedback-footer {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 15px;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+    }
+
+    .btn-outline-light {
+        transition: all 0.3s ease;
+    }
+
+    .btn-outline-light:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

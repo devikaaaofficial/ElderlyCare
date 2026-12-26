@@ -1,0 +1,247 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Booking Details{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 100vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <!-- Booking Header -->
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div class="d-flex align-items-center">
+                                {% if booking.caregiver_id.image %}
+                                    <img src="{{ booking.caregiver_id.image.url }}" alt="{{ booking.caregiver_id.username }}" 
+                                         class="rounded-circle me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle me-3 bg-secondary d-flex align-items-center justify-content-center" 
+                                         style="width: 60px; height: 60px;">
+                                        <i class="fas fa-user fa-2x text-white"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h3 class="text-white mb-1">{{ booking.caregiver_id.username }}</h3>
+                                    <p class="text-white-50 mb-0">
+                                        <i class="fas fa-map-marker-alt me-2"></i>{{ booking.caregiver_id.place }}
+                                    </p>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="badge {% if booking.a_status == 'Pending' %}bg-warning{% elif booking.a_status == 'Approved' %}bg-success{% else %}bg-danger{% endif %} mb-2 d-block">
+                                    {{ booking.a_status }}
+                                </span>
+                                <small class="text-white-50">Booked on {{ booking.created_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex gap-3 mb-4">
+                            {% if booking.a_status == 'Accepted' %}
+                                <a href="{% url 'schedule_session' booking.id %}" class="btn btn-primary">
+                                    <i class="fas fa-calendar-plus me-2"></i>Schedule Session
+                                </a>
+                            {% elif booking.a_status == 'Booked' %}
+                                <button type="button" class="btn btn-danger" 
+                                        onclick="confirmCancel({{ booking.id }}, '{{ booking.caregiver_id.username|escapejs }}')">
+                                    <i class="fas fa-times me-2"></i>Cancel Booking
+                                </button>
+                            {% elif booking.a_status == 'Completed' %}
+                                <a href="{% url 'chat_room' booking.caregiver_id.id %}" class="btn btn-info">
+                                    <i class="fas fa-comments me-2"></i>Chat with Caregiver
+                                </a>
+                                {% if booking.a_status == 'Completed' and booking.f_status == 'Not Feedbacked' %}
+                                    <a href="{% url 'add_feedback' booking.id %}" class="btn btn-warning">
+                                        <i class="fas fa-star me-2"></i>Add Feedback
+                                    </a>
+                                {% endif %}
+                                
+                                
+                            {% endif %}
+                        </div>
+
+                        <!-- Sessions Section -->
+                        <div class="card bg-dark border-secondary mb-4">
+                            <div class="card-header bg-dark border-secondary">
+                                <h5 class="text-white mb-0">
+                                    <i class="fas fa-calendar me-2"></i>Care Sessions
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                {% if sessions %}
+                                    <div class="table-responsive">
+                                        <table class="table table-dark table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Date</th>
+                                                    <th>Time</th>
+                                                    <th>Status</th>
+                                                    <th>Notes</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for session in sessions %}
+                                                <tr>
+                                                    <td>{{ session.start_time|date:"M d, Y" }}</td>
+                                                    <td>{{ session.start_time|time:"g:i A" }} - {{ session.end_time|time:"g:i A" }}</td>
+                                                    <td>
+                                                        <span class="badge {% if session.status == 'Scheduled' %}bg-info{% elif session.status == 'In Progress' %}bg-primary{% elif session.status == 'Completed' %}bg-success{% else %}bg-danger{% endif %}">
+                                                            {{ session.status }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        <span class="text-truncate d-inline-block" style="max-width: 200px;">
+                                                            {{ session.notes|default:"No notes" }}
+                                                        </span>
+                                                    </td>
+                                                    <td>
+                                                        {% if session.status == 'Scheduled' %}
+                                                            <a href="{% url 'view_sessions' session.id %}" class="btn btn-sm btn-success">
+                                                                <i class="fas fa-info-circle me-1"></i>Details
+                                                            </a>
+                                                        {% elif session.status == 'In Progress' %}
+                                                            <a href="{% url 'view_sessions' session.id %}" class="btn btn-sm btn-success">
+                                                                <i class="fas fa-info-circle me-1"></i>Details
+                                                            </a>
+                                                        {% else %}
+                                                        <a href="{% url 'view_sessions' session.id %}" class="btn btn-sm btn-success">
+                                                            <i class="fas fa-info-circle me-1"></i>Details
+                                                        </a>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                {% else %}
+                                    <div class="text-center text-white-50 py-4">
+                                        <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                                        <p class="mb-0">No sessions scheduled yet</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Feedback Section -->
+                        {% if booking.f_status == 'Feedbacked' %}
+                        <div class="card bg-dark border-secondary">
+                            <div class="card-header bg-dark border-secondary">
+                                <h5 class="text-white mb-0">
+                                    <i class="fas fa-star me-2"></i>Your Feedback
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                {% if feedback %}
+                                    <div class="d-flex align-items-center mb-2">
+                                        <div class="me-2">
+                                            {% for i in "12345"|make_list %}
+                                                <i class="fas fa-star {% if forloop.counter <= feedback.rating %}text-warning{% else %}text-secondary{% endif %}"></i>
+                                            {% endfor %}
+                                        </div>
+                                        <small class="text-white-50">{{ feedback.created_at|date:"M d, Y" }}</small>
+                                    </div>
+                                    <p class="text-white-50 mb-0">{{ feedback.comments }}</p>
+                                {% else %}
+                                    <p class="text-white-50 mb-0">Feedback not found</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.slide-item.overlay {
+    min-height: 100vh;
+    background-attachment: fixed;
+    background-position: center;
+    background-size: cover;
+    position: relative;
+}
+
+.slide-item.overlay::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+}
+
+.form-card {
+    background-color: rgba(0, 0, 0, 0.7);
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.table {
+    background-color: rgba(0, 0, 0, 0.4);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.badge {
+    padding: 0.5em 1em;
+    font-weight: 500;
+    border-radius: 20px;
+}
+</style>
+
+<script>
+function confirmCancel(bookingId, caregiverName) {
+    Swal.fire({
+        title: 'Cancel Booking?',
+        html: `Are you sure you want to cancel your booking with <strong>${caregiverName}</strong>?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#e74a3b',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Yes, cancel it',
+        cancelButtonText: 'No, keep it'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = `/cancel_booking/${bookingId}/`;
+        }
+    });
+}
+
+function confirmCancelSession(sessionId) {
+    Swal.fire({
+        title: 'Cancel Session?',
+        text: 'Are you sure you want to cancel this session?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#e74a3b',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: 'Yes, cancel it',
+        cancelButtonText: 'No, keep it'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = `/cancel_session/${sessionId}/`;
+        }
+    });
+}
+</script>
+{% endblock %} 

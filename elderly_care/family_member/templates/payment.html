@@ -1,0 +1,273 @@
+{% extends 'layout.html' %}
+{% load static %}
+
+{% block title %}Process Payment{% endblock %}
+
+{% block content %}
+<div class="slide-item overlay" style="background-image: url('{% static 'images/slider-2.jpg' %}'); height: 100%; min-height: 150vh;">
+    <div class="container" style="margin-top: 100px;">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <div class="card shadow form-card">
+                    <div class="card-body p-5">
+                        <div class="section-title text-center mb-5">
+                            <div class="title-icon mb-4">
+                                <i class="fas fa-credit-card fa-3x text-gradient-icon"></i>
+                            </div>
+                            <h2 class="text-gradient mb-3">Process Payment</h2>
+                            <p class="text-white-50">Session #{{ session.id }}</p>
+                        </div>
+
+                        <div class="payment-summary mb-4">
+                            <div class="row">
+                                <div class="col-6">
+                                    <p class="text-muted mb-1">Session Date</p>
+                                    <p class="text-white">{{ session.start_time|date:"M d, Y" }}</p>
+                                </div>
+                                <div class="col-6 text-end">
+                                    <p class="text-muted mb-1">Amount Due</p>
+                                    <h3 class="text-success mb-0">₹{{ amount }}</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="payment-methods mb-4">
+                            <h5 class="text-white mb-3">Select Payment Method</h5>
+                            <div class="method-selector">
+                                <div class="btn-group w-100" role="group">
+                                    <input type="radio" class="btn-check" name="payment_method" id="card" value="card" checked>
+                                    <label class="btn btn-outline-light" for="card">
+                                        <i class="fas fa-credit-card me-2"></i>Card
+                                    </label>
+
+                                    <input type="radio" class="btn-check" name="payment_method" id="upi" value="upi">
+                                    <label class="btn btn-outline-light" for="upi">
+                                        <i class="fas fa-mobile-alt me-2"></i>UPI
+                                    </label>
+
+                                    <input type="radio" class="btn-check" name="payment_method" id="cash" value="cash">
+                                    <label class="btn btn-outline-light" for="cash">
+                                        <i class="fas fa-money-bill-wave me-2"></i>Cash
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Payment Form -->
+                        <form method="post" id="cardForm" class="payment-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="payment_method" value="card">
+                            <div class="mb-3">
+                                <label class="form-label text-white">Card Number</label>
+                                <input type="text" class="form-control bg-dark text-white" 
+                                       name="card_number" placeholder="1234 5678 9012 3456" 
+                                       pattern="\d{4}\s?\d{4}\s?\d{4}\s?\d{4}" required>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <label class="form-label text-white">Expiry Date</label>
+                                    <input type="text" class="form-control bg-dark text-white" 
+                                           name="expiry" placeholder="MM/YY" 
+                                           pattern="(0[1-9]|1[0-2])\/([0-9]{2})" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label text-white">CVV</label>
+                                    <input type="password" class="form-control bg-dark text-white" 
+                                           name="cvv" placeholder="123" 
+                                           pattern="\d{3,4}" required>
+                                </div>
+                            </div>
+                        </form>
+
+                        <!-- UPI Payment Form -->
+                        <form method="post" id="upiForm" class="payment-form" style="display: none;">
+                            {% csrf_token %}
+                            <input type="hidden" name="payment_method" value="upi">
+                            <div class="text-center mb-4">
+                                <img src="{% static 'images/qr-code.jpeg' %}" alt="QR Code" class="qr-code mb-3">
+                                <p class="text-white">Scan QR code or enter UPI ID</p>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-white">UPI ID</label>
+                                <input type="text" class="form-control bg-dark text-white" 
+                                       name="upi_id" placeholder="username@upi" 
+                                       pattern="[a-zA-Z0-9\.-]{3,}@[a-zA-Z]{3,}" required>
+                            </div>
+                        </form>
+
+                        <!-- Cash Payment Form -->
+                        <form method="post" id="cashForm" class="payment-form" style="display: none;">
+                            {% csrf_token %}
+                            <input type="hidden" name="payment_method" value="cash">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Please pay the amount in cash to the caregiver.
+                            </div>
+                        </form>
+
+                        <button type="submit" class="btn btn-success w-100" id="submitPayment">
+                            <i class="fas fa-lock me-2"></i>Pay ₹{{ amount }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.slide-item.overlay {
+    background-attachment: fixed;
+    background-position: center;
+    background-size: cover;
+    position: relative;
+}
+
+.slide-item.overlay::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.form-card {
+    background: linear-gradient(145deg, rgba(0, 0, 0, 0.9), rgba(20, 20, 20, 0.9));
+    border-radius: 20px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+.text-gradient {
+    background: linear-gradient(45deg, #fff, #36b9cc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 2.8rem;
+    font-weight: 700;
+}
+
+.text-gradient-icon {
+    background: linear-gradient(45deg, #ffd700, #ffa500);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.payment-summary {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.method-selector .btn {
+    flex: 1;
+    border-radius: 10px;
+    margin: 0 5px;
+}
+
+.method-selector .btn-check:checked + .btn {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #36b9cc;
+    color: #36b9cc;
+}
+
+.form-control {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+}
+
+.form-control:focus {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #36b9cc;
+    color: white;
+    box-shadow: 0 0 0 0.25rem rgba(54, 185, 204, 0.25);
+}
+
+.qr-code {
+    width: 200px;
+    height: 200px;
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+}
+
+.btn-success {
+    background: linear-gradient(45deg, #28a745, #20c997);
+    border: none;
+    padding: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+}
+
+.btn-success:hover {
+    background: linear-gradient(45deg, #218838, #1e9b7f);
+    box-shadow: 0 8px 20px rgba(40, 167, 69, 0.4);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const methodInputs = document.querySelectorAll('input[name="payment_method"]');
+    const forms = {
+        card: document.getElementById('cardForm'),
+        upi: document.getElementById('upiForm'),
+        cash: document.getElementById('cashForm')
+    };
+    const submitBtn = document.getElementById('submitPayment');
+
+    // Handle payment method switching
+    methodInputs.forEach(input => {
+        input.addEventListener('change', function() {
+            // Hide all forms
+            Object.values(forms).forEach(form => form.style.display = 'none');
+            // Show selected form
+            forms[this.value].style.display = 'block';
+        });
+    });
+
+    // Card number formatting
+    const cardInput = document.querySelector('input[name="card_number"]');
+    if (cardInput) {
+        cardInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            if (value.length > 16) value = value.substr(0, 16);
+            value = value.replace(/(\d{4})/g, '$1 ').trim();
+            e.target.value = value;
+        });
+    }
+
+    // Expiry date formatting
+    const expiryInput = document.querySelector('input[name="expiry"]');
+    if (expiryInput) {
+        expiryInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 4) value = value.substr(0, 4);
+            if (value.length > 2) {
+                value = value.substr(0, 2) + '/' + value.substr(2);
+            }
+            e.target.value = value;
+        });
+    }
+
+    // Form submission
+    submitBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        const selectedMethod = document.querySelector('input[name="payment_method"]:checked').value;
+        const form = forms[selectedMethod];
+        
+        if (form.checkValidity()) {
+            form.submit();
+        } else {
+            form.reportValidity();
+        }
+    });
+});
+</script>
+{% endblock %}
